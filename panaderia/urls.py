@@ -9,6 +9,8 @@ urlpatterns = [
     path('productos/eliminar/<str:codigo>/', views.eliminar_producto, name='eliminar_producto'),
     path('ventas/', views.ventas, name='ventas'),
     path('inventario/', views.inventario, name='inventario'),
+    path('recetas/', views.recetas, name='recetas'),
+    path('recetas/eliminar/<str:producto_codigo>/<str:insumo_codigo>/', views.eliminar_receta, name='eliminar_receta'),
     path('mermas/', views.mermas, name='mermas'),
     path('decisiones/', views.decisiones, name='decisiones'),
 ]
