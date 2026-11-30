@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Editar producto{% endblock %}
+{% block content %}
+<h1>Editar producto</h1>
+<p>Estás modificando <strong>{{ producto.nombre }}</strong> (código {{ producto.codigo }}).</p>
+<form method='post'>
+  {% csrf_token %}
+  <label>Código
+    <input type='text' value='{{ producto.codigo }}' disabled>
+  </label>
+  <label>Nombre
+    <input type='text' name='nombre' maxlength='100' value='{{ producto.nombre }}' required>
+  </label>
+  <label>Categoría
+    <input type='text' name='categoria' maxlength='60' value='{{ producto.categoria }}' required>
+  </label>
+  <label>Precio de venta ($)
+    <input type='number' name='precio' min='0' step='0.01' value='{{ producto.precio }}' required>
+  </label>
+  <label>Costo unitario ($)
+    <input type='number' name='costo_unitario' min='0' step='0.01' value='{{ producto.costo_unitario|default:0 }}'>
+  </label>
+  <label>Descripción
+    <input type='text' name='descripcion' maxlength='250' value='{{ producto.descripcion|default:"" }}'>
+  </label>
+  <button type='submit'>Guardar cambios</button>
+  <a href="{% url 'productos' %}">Cancelar</a>
+</form>
+{% endblock %}
