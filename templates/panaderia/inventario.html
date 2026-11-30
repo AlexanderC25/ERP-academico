@@ -31,17 +31,21 @@
   <tr><th>Código</th><th>Insumo</th><th>Unidad</th><th>Existencia</th><th>Costo por unidad</th><th>Actualizar</th></tr>
   {% for i in insumos %}
   <tr>
-    <td>{{ i.codigo }}</td><td>{{ i.nombre }}</td><td>{{ i.unidad }}</td>
     <td>
-      <form method='post' style='padding:0;border:0;margin:0;max-width:none'>
-        {% csrf_token %}<input type='hidden' name='accion' value='editar'>
+      {{ i.codigo }}
+      <form id='editar-{{ forloop.counter }}' method='post'>
+        {% csrf_token %}
+        <input type='hidden' name='accion' value='editar'>
         <input type='hidden' name='codigo' value='{{ i.codigo }}'>
         <input type='hidden' name='nombre' value='{{ i.nombre }}'>
         <input type='hidden' name='unidad' value='{{ i.unidad }}'>
-        <input type='number' name='stock' min='0' step='0.001' value='{{ i.stock }}' required>
+      </form>
     </td>
-    <td><input type='number' name='costo_unitario' min='0' step='0.0001' value='{{ i.costo_unitario }}' required></td>
-    <td><button type='submit'>Guardar cambios</button></form></td>
+    <td>{{ i.nombre }}</td>
+    <td>{{ i.unidad }}</td>
+    <td><input form='editar-{{ forloop.counter }}' type='number' name='stock' min='0' step='0.001' value='{{ i.stock }}' required></td>
+    <td><input form='editar-{{ forloop.counter }}' type='number' name='costo_unitario' min='0' step='0.0001' value='{{ i.costo_unitario }}' required></td>
+    <td><button form='editar-{{ forloop.counter }}' type='submit'>Guardar cambios</button></td>
   </tr>
   {% empty %}
   <tr><td colspan='6'>Todavía no hay insumos registrados. Usa el formulario para agregar el primero.</td></tr>
