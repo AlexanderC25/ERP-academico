@@ -1,1 +1,50 @@
-{% extends 'base.html' %}{% block title %}Inventario{% endblock %}{% block content %}<h1>Inventario de insumos</h1><p>El inventario se actualiza automáticamente cuando se registra una venta.</p><table><tr><th>Insumo</th><th>Unidad</th><th>Existencia</th><th>Costo por unidad</th></tr>{% for i in insumos %}<tr><td>{{ i.nombre }}</td><td>{{ i.unidad }}</td><td>{{ i.stock }}</td><td>$ {{ i.costo_unitario }}</td></tr>{% empty %}<tr><td colspan='4'>No hay insumos cargados. Cárgalos en MongoDB Atlas.</td></tr>{% endfor %}</table>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Inventario{% endblock %}
+{% block content %}
+<h1>Inventario de insumos</h1>
+<p>Registra materias primas y controla sus existencias. Las ventas descuentan automáticamente los ingredientes definidos en las recetas.</p>
+
+<div class='cards'>
+  <section class='card'>
+    <h2>Registrar insumo</h2>
+    <form method='post'>
+      {% csrf_token %}
+      <label>Código único<input name='codigo' maxlength='30' placeholder='Ej. INS-006' required></label>
+      <label>Nombre<input name='nombre' maxlength='100' placeholder='Ej. Leche' required></label>
+      <label>Unidad<input name='unidad' maxlength='20' placeholder='kg, litro, unidad...' required></label>
+      <label>Existencia inicial<input type='number' name='stock' min='0' step='0.001' value='0' required></label>
+      <label>Costo por unidad ($)<input type='number' name='costo_unitario' min='0' step='0.0001' value='0' required></label>
+      <button type='submit'>Guardar insumo</button>
+    </form>
+  </section>
+  <section class='card'>
+    <h2>Administración</h2>
+    <p>Usa un código diferente para cada materia prima.</p>
+    <p>Para actualizar existencias o costos, modifica los datos en la tabla y pulsa Guardar cambios.</p>
+    <p class='note'>Los insumos se almacenan en la colección <code>insumos</code> de MongoDB Atlas.</p>
+    <p><a href='/recetas/'>Ir a gestión de recetas</a></p>
+  </section>
+</div>
+
+<h2>Existencias registradas</h2>
+<table>
+  <tr><th>Código</th><th>Insumo</th><th>Unidad</th><th>Existencia</th><th>Costo por unidad</th><th>Actualizar</th></tr>
+  {% for i in insumos %}
+  <tr>
+    <td>{{ i.codigo }}</td><td>{{ i.nombre }}</td><td>{{ i.unidad }}</td>
+    <td>
+      <form method='post' style='padding:0;border:0;margin:0;max-width:none'>
+        {% csrf_token %}<input type='hidden' name='accion' value='editar'>
+        <input type='hidden' name='codigo' value='{{ i.codigo }}'>
+        <input type='hidden' name='nombre' value='{{ i.nombre }}'>
+        <input type='hidden' name='unidad' value='{{ i.unidad }}'>
+        <input type='number' name='stock' min='0' step='0.001' value='{{ i.stock }}' required>
+    </td>
+    <td><input type='number' name='costo_unitario' min='0' step='0.0001' value='{{ i.costo_unitario }}' required></td>
+    <td><button type='submit'>Guardar cambios</button></form></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan='6'>Todavía no hay insumos registrados. Usa el formulario para agregar el primero.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
