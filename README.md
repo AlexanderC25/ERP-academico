@@ -27,6 +27,7 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como 
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
 - [Ejecución](#-ejecución)
 - [Flujo principal](#-flujo-principal)
+- [Datos de prueba](#-datos-de-prueba)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Seguridad](#-seguridad)
 - [Estado del proyecto](#-estado-del-proyecto)
@@ -52,7 +53,7 @@ Gestiona las operaciones del día a día. El flujo de ventas relaciona cada prod
 
 ### 📊 MIS — Sistema de información gerencial
 
-Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada.
+Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada. La pérdida económica puede estimarse mediante cantidad desperdiciada × costo unitario del producto o insumo, según el modelo implementado.
 
 ### 🧠 DSS — Sistema de soporte a decisiones
 
@@ -166,7 +167,7 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 
 **Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
 
-Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. Revisa también la documentación del modelo de datos.
+Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas.
 
 ## ▶️ Ejecución
 
@@ -195,6 +196,43 @@ El flujo esperado para controlar el consumo de ingredientes es:
 
 Este flujo debe probarse con datos de ejemplo antes de utilizarse con información real.
 
+## 🧪 Datos de prueba orientativos
+
+Los siguientes documentos son ejemplos conceptuales para preparar datos de prueba en MongoDB. **Adapta los nombres de campos y relaciones al esquema que utiliza el código actual**; no los insertes directamente sin comprobar el modelo de datos.
+
+**Producto**
+```javascript
+{
+  codigo: "PAN001",
+  nombre: "Pan tradicional",
+  precio: 0.25,
+  costo_unitario: 0.10,
+  activo: true
+}
+```
+
+**Insumo**
+```javascript
+{
+  codigo: "HAR001",
+  nombre: "Harina",
+  unidad: "kg",
+  stock: 30,
+  costo_unitario: 1.20
+}
+```
+
+**Receta**
+```javascript
+{
+  producto_codigo: "PAN001",
+  insumo_codigo: "HAR001",
+  cantidad: 0.05
+}
+```
+
+Con los datos de ejemplo se puede preparar una prueba controlada: registrar una venta de pan tradicional, verificar el cálculo de harina consumida según la receta y confirmar que el inventario se actualice correctamente.
+
 ## 📁 Estructura del proyecto
 
 La estructura puede evolucionar a medida que se implementen los módulos:
@@ -203,15 +241,14 @@ La estructura puede evolucionar a medida que se implementen los módulos:
 ERP-academico/
 ├── config/                 # Configuración principal de Django
 ├── panaderia/              # Lógica y conexión de la aplicación
-├── docs/                   # Documentación del proyecto
+├── docs/                   # Documentación técnica
 ├── templates/              # Plantillas HTML
 ├── static/                 # Archivos estáticos
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore
 ├── manage.py
 ├── requirements.txt
-├── README.md               # Guía principal
-└── README_PANAPP.md        # Descripción ampliada
+└── README.md               # Documentación principal de PanApp
 ```
 
 ## 🔐 Seguridad
@@ -236,9 +273,8 @@ PanApp se encuentra en etapa de desarrollo y validación. El avance de los módu
 | MIS — Mermas e indicadores | Pendiente de validación |
 | DSS — Planificación de producción | Pendiente de validación |
 
-## 📚 Documentación adicional
+## 📚 Documentación técnica
 
-- [Alcance ampliado de PanApp](README_PANAPP.md)
 - [Modelo de datos](docs/modelo_datos.md)
 - [Proceso del sistema (BPMN)](docs/bpmn.md)
 
