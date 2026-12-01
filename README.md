@@ -83,20 +83,28 @@ Antes de comenzar, instala o prepara:
 
 ## 🚀 Instalación
 
-### 1. Clonar el repositorio
+### 1. Clonar directamente la rama de PanApp
 
-Abre una terminal y ejecuta:
+Abre PowerShell o una terminal en la carpeta donde quieras guardar el proyecto. Ejecuta:
 
 ```bash
-git clone https://github.com/AlexanderC25/ERP-academico.git
+git clone -b panapp-django https://github.com/AlexanderC25/ERP-academico.git
 cd ERP-academico
 ```
 
-### 2. Cambiar a la rama de PanApp
+Este comando descarga el repositorio y deja seleccionada directamente la rama `panapp-django`, por lo que no necesitas cambiar de rama después.
+
+**Importante:** ejecuta el comando desde una carpeta que todavía no contenga otra carpeta llamada `ERP-academico`. Si esa carpeta ya existe, entra en ella y actualízala con `git pull origin panapp-django`, en lugar de volver a clonarla.
+
+### 2. Comprobar la rama
+
+Verifica que estás en la rama correcta:
 
 ```bash
-git checkout panapp-django
+git branch
 ```
+
+La rama activa aparece marcada con un asterisco (`*`) y debe ser `panapp-django`.
 
 ### 3. Crear un entorno virtual
 
@@ -168,6 +176,27 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 **Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
 
 Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. El entorno de desarrollo que se había comprobado tenía 1 producto, 5 insumos y 0 recetas; por ello todavía falta completar las recetas para probar el descuento automático.
+
+## 🔁 Sincronizar tus cambios con GitHub
+
+Cuando modifiques el proyecto en tu computadora y quieras actualizar esta rama, abre una terminal en la carpeta que contiene `manage.py` y ejecuta:
+
+```bash
+git pull origin panapp-django
+git status
+git add .
+git status
+git commit -m "Describe brevemente tus cambios"
+git push origin panapp-django
+```
+
+- `git pull` descarga los cambios más recientes de GitHub.
+- `git status` permite revisar qué archivos cambiaron y qué se va a subir.
+- `git add .` prepara los archivos nuevos y modificados.
+- `git commit` guarda una versión local de los cambios.
+- `git push` publica el commit en GitHub.
+
+Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
 
 ## ▶️ Ejecución
 
