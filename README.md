@@ -27,6 +27,7 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como 
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
 - [Ejecución](#-ejecución)
 - [Flujo principal](#-flujo-principal)
+- [Datos de prueba](#-datos-de-prueba)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Seguridad](#-seguridad)
 - [Estado del proyecto](#-estado-del-proyecto)
@@ -52,13 +53,13 @@ Gestiona las operaciones del día a día. El flujo de ventas relaciona cada prod
 
 ### 📊 MIS — Sistema de información gerencial
 
-Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada.
+Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada. La pérdida económica puede estimarse mediante cantidad desperdiciada × costo unitario del producto o insumo, según el modelo implementado.
 
 ### 🧠 DSS — Sistema de soporte a decisiones
 
 Apoya la planificación de producción mediante escenarios de demanda. La propuesta contempla comparar una alternativa conservadora (-20 %), una estimación basada en el promedio de ventas de los últimos siete días y una alternativa alta (+20 %).
 
-> **Nota:** PanApp se encuentra en desarrollo. Los módulos y escenarios descritos representan el alcance del proyecto; consulta el estado de implementación antes de asumir que todas las funciones están listas para producción.
+> **Estado:** Los módulos TPS, MIS y DSS ya cuentan con vistas, rutas e interfaces dentro de esta rama. Aun así, deben completarse las pruebas funcionales de extremo a extremo antes de considerar el sistema listo para producción.
 
 ## 💻 Tecnologías
 
@@ -82,20 +83,28 @@ Antes de comenzar, instala o prepara:
 
 ## 🚀 Instalación
 
-### 1. Clonar el repositorio
+### 1. Clonar directamente la rama de PanApp
 
-Abre una terminal y ejecuta:
+Abre PowerShell o una terminal en la carpeta donde quieras guardar el proyecto. Ejecuta:
 
 ```bash
-git clone https://github.com/AlexanderC25/ERP-academico.git
+git clone -b panapp-django https://github.com/AlexanderC25/ERP-academico.git
 cd ERP-academico
 ```
 
-### 2. Cambiar a la rama de PanApp
+Este comando descarga el repositorio y deja seleccionada directamente la rama `panapp-django`, por lo que no necesitas cambiar de rama después.
+
+**Importante:** ejecuta el comando desde una carpeta que todavía no contenga otra carpeta llamada `ERP-academico`. Si esa carpeta ya existe, entra en ella y actualízala con `git pull origin panapp-django`, en lugar de volver a clonarla.
+
+### 2. Comprobar la rama
+
+Verifica que estás en la rama correcta:
 
 ```bash
-git checkout panapp-django
+git branch
 ```
+
+La rama activa aparece marcada con un asterisco (`*`) y debe ser `panapp-django`.
 
 ### 3. Crear un entorno virtual
 
@@ -166,7 +175,28 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 
 **Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
 
-Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. Revisa también la documentación del modelo de datos.
+Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. El entorno de desarrollo que se había comprobado tenía 1 producto, 5 insumos y 0 recetas; por ello todavía falta completar las recetas para probar el descuento automático.
+
+## 🔁 Sincronizar tus cambios con GitHub
+
+Cuando modifiques el proyecto en tu computadora y quieras actualizar esta rama, abre una terminal en la carpeta que contiene `manage.py` y ejecuta:
+
+```bash
+git pull origin panapp-django
+git status
+git add .
+git status
+git commit -m "Describe brevemente tus cambios"
+git push origin panapp-django
+```
+
+- `git pull` descarga los cambios más recientes de GitHub.
+- `git status` permite revisar qué archivos cambiaron y qué se va a subir.
+- `git add .` prepara los archivos nuevos y modificados.
+- `git commit` guarda una versión local de los cambios.
+- `git push` publica el commit en GitHub.
+
+Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
 
 ## ▶️ Ejecución
 
@@ -195,6 +225,43 @@ El flujo esperado para controlar el consumo de ingredientes es:
 
 Este flujo debe probarse con datos de ejemplo antes de utilizarse con información real.
 
+## 🧪 Datos de prueba orientativos
+
+Los siguientes documentos son ejemplos conceptuales para preparar datos de prueba en MongoDB. **Adapta los nombres de campos y relaciones al esquema que utiliza el código actual**; no los insertes directamente sin comprobar el modelo de datos.
+
+**Producto**
+```javascript
+{
+  codigo: "PAN001",
+  nombre: "Pan tradicional",
+  precio: 0.25,
+  costo_unitario: 0.10,
+  activo: true
+}
+```
+
+**Insumo**
+```javascript
+{
+  codigo: "HAR001",
+  nombre: "Harina",
+  unidad: "kg",
+  stock: 30,
+  costo_unitario: 1.20
+}
+```
+
+**Receta**
+```javascript
+{
+  producto_codigo: "PAN001",
+  insumo_codigo: "HAR001",
+  cantidad: 0.05
+}
+```
+
+Con los datos de ejemplo se puede preparar una prueba controlada: registrar una venta de pan tradicional, verificar el cálculo de harina consumida según la receta y confirmar que el inventario se actualice correctamente.
+
 ## 📁 Estructura del proyecto
 
 La estructura puede evolucionar a medida que se implementen los módulos:
@@ -203,15 +270,14 @@ La estructura puede evolucionar a medida que se implementen los módulos:
 ERP-academico/
 ├── config/                 # Configuración principal de Django
 ├── panaderia/              # Lógica y conexión de la aplicación
-├── docs/                   # Documentación del proyecto
+├── docs/                   # Documentación técnica
 ├── templates/              # Plantillas HTML
 ├── static/                 # Archivos estáticos
 ├── .env.example            # Plantilla de variables de entorno
 ├── .gitignore
 ├── manage.py
 ├── requirements.txt
-├── README.md               # Guía principal
-└── README_PANAPP.md        # Descripción ampliada
+└── README.md               # Documentación principal de PanApp
 ```
 
 ## 🔐 Seguridad
@@ -230,15 +296,17 @@ PanApp se encuentra en etapa de desarrollo y validación. El avance de los módu
 |---|---|
 | Estructura inicial Django | Creada |
 | Plantilla de configuración `.env.example` | Disponible |
-| Conexión con MongoDB Atlas | Por configurar y validar en cada entorno |
-| Datos de prueba de productos, insumos y recetas | Pendientes de completar |
-| Venta con descuento automático de ingredientes | Pendiente de prueba integral |
-| MIS — Mermas e indicadores | Pendiente de validación |
-| DSS — Planificación de producción | Pendiente de validación |
+| Conexión con MongoDB Atlas | Implementada mediante PyMongo; requiere `.env` local |
+| Gestión de productos (CRUD) | Implementada en la aplicación |
+| Gestión de insumos e inventario | Implementada en la aplicación |
+| Gestión de recetas | Implementada en la aplicación |
+| TPS — Registro de ventas y descuento de ingredientes | Implementado; pendiente prueba integral de inventario |
+| MIS — Registro de mermas e indicadores | Implementado; pendiente validación de resultados |
+| DSS — Escenarios de planificación de producción | Implementado; pendiente validación con datos reales |
+| Datos de prueba completos y recetas | Pendientes de cargar y comprobar |
 
-## 📚 Documentación adicional
+## 📚 Documentación técnica
 
-- [Alcance ampliado de PanApp](README_PANAPP.md)
 - [Modelo de datos](docs/modelo_datos.md)
 - [Proceso del sistema (BPMN)](docs/bpmn.md)
 
