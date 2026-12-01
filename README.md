@@ -1,35 +1,260 @@
-# PanApp — ERP para Bakehouse y Co.
+# 🥐 PanApp | Gestión inteligente para Bakehouse & Co.
 
-Proyecto final ERP para la propuesta **PanApp**, sistema integral de gestión de inventario, control de procesos y soporte a decisiones para una red de panaderías.
+<p align="center">
+  <strong>Un sistema de gestión para conectar ventas, inventario y producción en una panadería.</strong>
+</p>
 
-## Tecnologías
-- Python y Django para la aplicación web.
-- MongoDB Atlas para datos operativos mediante PyMongo.
-- HTML y CSS para la interfaz.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Django" src="https://img.shields.io/badge/Django-5.2%2B-092E20?logo=django&logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white">
+  <img alt="Estado" src="https://img.shields.io/badge/Estado-En%20desarrollo-orange">
+</p>
 
-## Alcance
-- **TPS:** registro de ventas y descuento automático de ingredientes según recetas.
-- **MIS:** registro de mermas e indicadores de pérdida económica y unidades desperdiciadas.
-- **DSS:** comparación de escenarios de producción a partir del promedio de ventas de los últimos siete días.
+**PanApp** es una aplicación web tipo ERP desarrollada para **Bakehouse & Co.** Su objetivo es centralizar información y apoyar la administración diaria de una panadería: desde el registro de ventas y el control de ingredientes hasta el análisis de mermas y la planificación de producción.
 
-## Inicio rápido
+El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como base de datos, conectada mediante **PyMongo**.
+
+---
+
+## 📑 Tabla de contenidos
+
+- [Objetivo](#-objetivo)
+- [Módulos del sistema](#-módulos-del-sistema)
+- [Tecnologías](#-tecnologías)
+- [Requisitos previos](#-requisitos-previos)
+- [Instalación](#-instalación)
+- [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
+- [Ejecución](#-ejecución)
+- [Flujo principal](#-flujo-principal)
+- [Estructura del proyecto](#-estructura-del-proyecto)
+- [Seguridad](#-seguridad)
+- [Estado del proyecto](#-estado-del-proyecto)
+- [Documentación](#-documentación)
+- [Equipo](#-equipo)
+
+## 🎯 Objetivo
+
+Mejorar el control operativo de Bakehouse & Co. mediante una herramienta que permita:
+
+- Administrar productos, recetas e insumos desde un mismo sistema.
+- Mantener actualizado el inventario de ingredientes.
+- Registrar ventas y calcular el consumo de ingredientes según las recetas.
+- Registrar mermas y estimar su impacto económico.
+- Consultar indicadores para evaluar el funcionamiento del negocio.
+- Comparar escenarios que ayuden a planificar la producción.
+
+## 🧩 Módulos del sistema
+
+### 🧾 TPS — Procesamiento de transacciones
+
+Gestiona las operaciones del día a día. El flujo de ventas relaciona cada producto vendido con su receta para calcular y registrar el consumo de ingredientes en el inventario.
+
+### 📊 MIS — Sistema de información gerencial
+
+Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada.
+
+### 🧠 DSS — Sistema de soporte a decisiones
+
+Apoya la planificación de producción mediante escenarios de demanda. La propuesta contempla comparar una alternativa conservadora (-20 %), una estimación basada en el promedio de ventas de los últimos siete días y una alternativa alta (+20 %).
+
+> **Nota:** PanApp se encuentra en desarrollo. Los módulos y escenarios descritos representan el alcance del proyecto; consulta el estado de implementación antes de asumir que todas las funciones están listas para producción.
+
+## 💻 Tecnologías
+
+| Tecnología | Uso |
+|---|---|
+| Python 3.10+ | Lenguaje de programación |
+| Django 5.2+ | Framework de aplicación web |
+| MongoDB Atlas | Base de datos NoSQL |
+| PyMongo | Conexión y operaciones con MongoDB |
+| HTML y CSS | Estructura y presentación de interfaces |
+| Git y GitHub | Control de versiones y colaboración |
+
+## 📋 Requisitos previos
+
+Antes de comenzar, instala o prepara:
+
+- [Python 3.10 o superior](https://www.python.org/downloads/)
+- [Git](https://git-scm.com/downloads)
+- Un editor de código, preferiblemente [Visual Studio Code](https://code.visualstudio.com/)
+- Una cuenta y un clúster en [MongoDB Atlas](https://www.mongodb.com/atlas)
+
+## 🚀 Instalación
+
+### 1. Clonar el repositorio
+
+Abre una terminal y ejecuta:
+
+```bash
+git clone https://github.com/AlexanderC25/ERP-academico.git
+cd ERP-academico
+```
+
+### 2. Cambiar a la rama de PanApp
+
+```bash
+git checkout panapp-django
+```
+
+### 3. Crear un entorno virtual
+
 ```bash
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-# Copiar .env.example a .env y configurar MONGODB_URI
+```
+
+Actívalo según tu terminal:
+
+**Windows PowerShell**
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Windows CMD**
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**Linux / macOS**
+```bash
+source .venv/bin/activate
+```
+
+### 4. Instalar dependencias
+
+Con el entorno virtual activado:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 5. Crear el archivo de configuración
+
+En la carpeta raíz del proyecto, crea tu archivo local `.env` a partir de la plantilla:
+
+**Windows PowerShell**
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS**
+```bash
+cp .env.example .env
+```
+
+Abre `.env` y completa los valores de tu entorno. No uses literalmente los valores de ejemplo:
+
+```env
+MONGODB_URI=mongodb+srv://USUARIO:CONTRASENA@TU_CLUSTER.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DATABASE=panapp
+DJANGO_SECRET_KEY=coloca-una-clave-local-segura
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+```
+
+Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
+
+## 🍃 Configuración de MongoDB Atlas
+
+1. Ingresa a [MongoDB Atlas](https://www.mongodb.com/atlas) y abre tu proyecto.
+2. Verifica que tu clúster esté activo.
+3. En **Database Access**, crea o comprueba un usuario de base de datos con los permisos necesarios.
+4. En **Network Access**, autoriza la dirección IP desde la que te conectarás.
+5. En el clúster, selecciona **Connect → Drivers** y copia la cadena de conexión.
+6. Reemplaza el usuario, la contraseña y el nombre del clúster en `MONGODB_URI` dentro de tu archivo local `.env`.
+7. Mantén `MONGODB_DATABASE=panapp` para utilizar la base de datos prevista por el proyecto.
+
+**Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
+
+Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. Revisa también la documentación del modelo de datos.
+
+## ▶️ Ejecución
+
+Desde la carpeta que contiene `manage.py`, con el entorno virtual activo y el archivo `.env` configurado, ejecuta:
+
+```bash
 python manage.py runserver
 ```
 
-Abrir http://127.0.0.1:8000/. Cargar productos, insumos y recetas en MongoDB Atlas antes de registrar ventas.
+Abre en el navegador:
 
-## Documentación
-- Alcance ampliado: `README_PANAPP.md`
-- Modelo de datos: `docs/modelo_datos.md`
-- Proceso: `docs/bpmn.md`
+[http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 
-## Equipo
-David Hernández · Sebastián Boada · Nicolás Centeno
+Para detener el servidor, vuelve a la terminal y presiona `Ctrl + C`.
 
-La rama `panapp-django` contiene la estructura inicial de Django. Pendiente: configurar Atlas, cargar datos de prueba y validar el flujo completo.
+## 🔄 Flujo principal de funcionamiento
+
+El flujo esperado para controlar el consumo de ingredientes es:
+
+1. Registrar los insumos y sus existencias.
+2. Registrar los productos que ofrece la panadería.
+3. Definir la receta y las cantidades de ingredientes de cada producto.
+4. Registrar una venta.
+5. Calcular el consumo de ingredientes a partir de los productos vendidos y sus recetas.
+6. Registrar los movimientos y actualizar las existencias del inventario.
+
+Este flujo debe probarse con datos de ejemplo antes de utilizarse con información real.
+
+## 📁 Estructura del proyecto
+
+La estructura puede evolucionar a medida que se implementen los módulos:
+
+```text
+ERP-academico/
+├── config/                 # Configuración principal de Django
+├── panaderia/              # Lógica y conexión de la aplicación
+├── docs/                   # Documentación del proyecto
+├── templates/              # Plantillas HTML
+├── static/                 # Archivos estáticos
+├── .env.example            # Plantilla de variables de entorno
+├── .gitignore
+├── manage.py
+├── requirements.txt
+├── README.md               # Guía principal
+└── README_PANAPP.md        # Descripción ampliada
+```
+
+## 🔐 Seguridad
+
+- **Nunca** subas el archivo `.env` al repositorio.
+- No publiques usuarios, contraseñas ni cadenas de conexión de MongoDB.
+- Utiliza `.env.example` únicamente como plantilla, sin credenciales reales.
+- Mantén `DEBUG=True` solo en desarrollo local; para despliegues configura un entorno seguro.
+- No reutilices claves secretas entre entornos.
+
+## 🚧 Estado del proyecto
+
+PanApp se encuentra en etapa de desarrollo y validación. El avance de los módulos debe actualizarse conforme se completen y prueben sus funcionalidades.
+
+| Componente | Situación |
+|---|---|
+| Estructura inicial Django | Creada |
+| Plantilla de configuración `.env.example` | Disponible |
+| Conexión con MongoDB Atlas | Por configurar y validar en cada entorno |
+| Datos de prueba de productos, insumos y recetas | Pendientes de completar |
+| Venta con descuento automático de ingredientes | Pendiente de prueba integral |
+| MIS — Mermas e indicadores | Pendiente de validación |
+| DSS — Planificación de producción | Pendiente de validación |
+
+## 📚 Documentación adicional
+
+- [Alcance ampliado de PanApp](README_PANAPP.md)
+- [Modelo de datos](docs/modelo_datos.md)
+- [Proceso del sistema (BPMN)](docs/bpmn.md)
+
+## 👥 Equipo de desarrollo
+
+- David Hernández
+- Sebastián Boada
+- Nicolás Centeno
+
+## 📌 Repositorio
+
+- **Proyecto:** [AlexanderC25/ERP-academico](https://github.com/AlexanderC25/ERP-academico)
+- **Rama de desarrollo:** `panapp-django`
+
+---
+
+<p align="center">
+  🥐 <strong>PanApp — Horneando una gestión más inteligente.</strong>
+</p>
