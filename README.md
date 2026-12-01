@@ -59,7 +59,7 @@ Reúne información para supervisar el desempeño operativo. Incluye el registro
 
 Apoya la planificación de producción mediante escenarios de demanda. La propuesta contempla comparar una alternativa conservadora (-20 %), una estimación basada en el promedio de ventas de los últimos siete días y una alternativa alta (+20 %).
 
-> **Nota:** PanApp se encuentra en desarrollo. Los módulos y escenarios descritos representan el alcance del proyecto; consulta el estado de implementación antes de asumir que todas las funciones están listas para producción.
+> **Estado:** Los módulos TPS, MIS y DSS ya cuentan con vistas, rutas e interfaces dentro de esta rama. Aun así, deben completarse las pruebas funcionales de extremo a extremo antes de considerar el sistema listo para producción.
 
 ## 💻 Tecnologías
 
@@ -167,7 +167,7 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 
 **Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
 
-Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas.
+Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. El entorno de desarrollo que se había comprobado tenía 1 producto, 5 insumos y 0 recetas; por ello todavía falta completar las recetas para probar el descuento automático.
 
 ## ▶️ Ejecución
 
@@ -267,11 +267,14 @@ PanApp se encuentra en etapa de desarrollo y validación. El avance de los módu
 |---|---|
 | Estructura inicial Django | Creada |
 | Plantilla de configuración `.env.example` | Disponible |
-| Conexión con MongoDB Atlas | Por configurar y validar en cada entorno |
-| Datos de prueba de productos, insumos y recetas | Pendientes de completar |
-| Venta con descuento automático de ingredientes | Pendiente de prueba integral |
-| MIS — Mermas e indicadores | Pendiente de validación |
-| DSS — Planificación de producción | Pendiente de validación |
+| Conexión con MongoDB Atlas | Implementada mediante PyMongo; requiere `.env` local |
+| Gestión de productos (CRUD) | Implementada en la aplicación |
+| Gestión de insumos e inventario | Implementada en la aplicación |
+| Gestión de recetas | Implementada en la aplicación |
+| TPS — Registro de ventas y descuento de ingredientes | Implementado; pendiente prueba integral de inventario |
+| MIS — Registro de mermas e indicadores | Implementado; pendiente validación de resultados |
+| DSS — Escenarios de planificación de producción | Implementado; pendiente validación con datos reales |
+| Datos de prueba completos y recetas | Pendientes de cargar y comprobar |
 
 ## 📚 Documentación técnica
 
