@@ -77,13 +77,23 @@ Apoya la planificación de producción mediante escenarios de demanda. La propue
 Antes de comenzar, instala o prepara:
 
 - [Python 3.10 o superior](https://www.python.org/downloads/)
-- [Git](https://git-scm.com/downloads)
+- [Git para Windows](https://git-scm.com/download/win) (en Windows, instala Git y selecciona **“Git from the command line and also from 3rd-party software”** en la configuración del PATH).
 - Un editor de código, preferiblemente [Visual Studio Code](https://code.visualstudio.com/)
+
+**Comprobar Git en Windows:** después de instalarlo, cierra y vuelve a abrir PowerShell o la terminal de VS Code y ejecuta:
+
+```powershell
+git --version
+```
+
+Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
 - Una cuenta y un clúster en [MongoDB Atlas](https://www.mongodb.com/atlas)
 
 ## 🚀 Instalación
 
 ### 1. Clonar directamente la rama de PanApp
+
+Antes de clonar, comprueba que Git esté instalado y que PowerShell lo reconozca con `git --version`. Si acabas de instalar Git, cierra y vuelve a abrir la terminal.
 
 Abre PowerShell o una terminal en la carpeta donde quieras guardar el proyecto. Ejecuta:
 
