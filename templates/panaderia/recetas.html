@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Recetas{% endblock %}
+{% block content %}
+<h1>Gestión de recetas</h1>
+<p>Relaciona cada producto con sus materias primas. Al registrar una venta, PanApp descontará estas cantidades del inventario.</p>
+
+<section class='card'>
+  <h2>Agregar ingrediente a una receta</h2>
+  {% if productos and insumos %}
+  <form method='post'>
+    {% csrf_token %}
+    <label>Producto
+      <select name='producto_codigo' required>
+        <option value=''>Selecciona un producto</option>
+        {% for p in productos %}<option value='{{ p.codigo }}'>{{ p.nombre }} ({{ p.codigo }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Insumo
+      <select name='insumo_codigo' required>
+        <option value=''>Selecciona un insumo</option>
+        {% for i in insumos %}<option value='{{ i.codigo }}'>{{ i.nombre }} ({{ i.unidad }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Cantidad necesaria por unidad de producto
+      <input type='number' name='cantidad' min='0.0001' step='0.0001' placeholder='Ej. 0.10' required>
+    </label>
+    <button type='submit'>Guardar ingrediente</button>
+  </form>
+  {% else %}
+  <p class='note'>Primero registra al menos un producto y un insumo para poder crear recetas.</p>
+  {% endif %}
+</section>
+
+<h2>Ingredientes registrados</h2>
+<table>
+  <tr><th>Producto</th><th>Insumo</th><th>Cantidad por producto</th><th>Acción</th></tr>
+  {% for r in recetas %}
+  <tr>
+    <td>{{ r.producto_nombre }}</td><td>{{ r.insumo_nombre }}</td>
+    <td>{{ r.cantidad }} {{ r.unidad }}</td>
+    <td><form method='post' action="{% url 'eliminar_receta' r.producto_codigo r.insumo_codigo %}" style='padding:0;border:0;margin:0'>
+      {% csrf_token %}<button type='submit'>Quitar</button></form></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan='4'>Todavía no hay ingredientes asociados a productos.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

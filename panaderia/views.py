@@ -174,9 +174,100 @@ def ventas(request):
 
 
 def inventario(request):
+    db = get_database()
+    if request.method == 'POST':
+        accion = request.POST.get('accion', 'crear')
+        try:
+            codigo = request.POST.get('codigo', '').strip().upper()
+            nombre = request.POST.get('nombre', '').strip()
+            unidad = request.POST.get('unidad', '').strip()
+            stock = float(request.POST.get('stock', '0'))
+            costo = float(request.POST.get('costo_unitario', '0'))
+            if not codigo or not nombre or not unidad:
+                raise ValueError('Completa código, nombre y unidad.')
+            if stock < 0 or costo < 0:
+                raise ValueError('La existencia y el costo no pueden ser negativos.')
+            if accion == 'editar':
+                db.insumos.update_one(
+                    {'codigo': codigo},
+                    {'$set': {'nombre': nombre, 'unidad': unidad, 'stock': stock, 'costo_unitario': round(costo, 4)}}
+                )
+                messages.success(request, f'Insumo "{nombre}" actualizado.')
+            else:
+                if db.insumos.find_one({'codigo': codigo}):
+                    raise ValueError('Ya existe un insumo con ese código.')
+                db.insumos.insert_one({
+                    'codigo': codigo, 'nombre': nombre, 'unidad': unidad,
+                    'stock': stock, 'costo_unitario': round(costo, 4),
+                    'fecha_creacion': datetime.now(timezone.utc),
+                })
+                messages.success(request, f'Insumo "{nombre}" registrado correctamente.')
+        except (ValueError, TypeError):
+            messages.error(request, 'Revisa los datos: utiliza cantidades y costos numéricos válidos.')
+        except PyMongoError:
+            messages.error(request, 'No se pudo guardar el insumo. Verifica MongoDB.')
+        return redirect('inventario')
     return render(request, 'panaderia/inventario.html', {
-        'insumos': list(get_database().insumos.find().sort('nombre', 1))
+        'insumos': list(db.insumos.find().sort('nombre', 1))
     })
+
+
+def recetas(request):
+    db = get_database()
+    if request.method == 'POST':
+        try:
+            producto_codigo = request.POST.get('producto_codigo', '').strip()
+            insumo_codigo = request.POST.get('insumo_codigo', '').strip()
+            cantidad = float(request.POST.get('cantidad', '0'))
+            producto = db.productos.find_one({'codigo': producto_codigo, 'activo': True})
+            insumo = db.insumos.find_one({'codigo': insumo_codigo})
+            if not producto or not insumo:
+                raise ValueError('Selecciona un producto y un insumo válidos.')
+            if cantidad <= 0:
+                raise ValueError('La cantidad debe ser mayor que cero.')
+            db.recetas.update_one(
+                {'producto_codigo': producto_codigo, 'insumo_codigo': insumo_codigo},
+                {'$set': {'cantidad': cantidad}},
+                upsert=True
+            )
+            messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
+        except (ValueError, TypeError):
+            messages.error(request, 'Revisa los datos de la receta.')
+        except PyMongoError:
+            messages.error(request, 'No se pudo guardar la receta. Verifica MongoDB.')
+        return redirect('recetas')
+
+    registros = []
+    for receta in db.recetas.find().sort('producto_codigo', 1):
+        producto = db.productos.find_one({'codigo': receta.get('producto_codigo')}) or {}
+        insumo = db.insumos.find_one({'codigo': receta.get('insumo_codigo')}) or {}
+        registros.append({
+            **receta,
+            'producto_nombre': producto.get('nombre', receta.get('producto_codigo', '')),
+            'insumo_nombre': insumo.get('nombre', receta.get('insumo_codigo', '')),
+            'unidad': insumo.get('unidad', ''),
+        })
+    return render(request, 'panaderia/recetas.html', {
+        'productos': list(db.productos.find({'activo': True}).sort('nombre', 1)),
+        'insumos': list(db.insumos.find().sort('nombre', 1)),
+        'recetas': registros,
+    })
+
+
+def eliminar_receta(request, producto_codigo, insumo_codigo):
+    if request.method == 'POST':
+        try:
+            resultado = get_database().recetas.delete_one({
+                'producto_codigo': producto_codigo,
+                'insumo_codigo': insumo_codigo,
+            })
+            if resultado.deleted_count:
+                messages.success(request, 'Ingrediente eliminado de la receta.')
+            else:
+                messages.error(request, 'No se encontró ese ingrediente en la receta.')
+        except PyMongoError:
+            messages.error(request, 'No se pudo modificar la receta. Verifica MongoDB.')
+    return redirect('recetas')
 
 
 def mermas(request):
