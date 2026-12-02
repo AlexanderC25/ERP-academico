@@ -14,6 +14,7 @@
 **PanApp** es una aplicación web tipo ERP desarrollada para **Bakehouse & Co.** Su objetivo es centralizar información y apoyar la administración diaria de una panadería: desde el registro de ventas y el control de ingredientes hasta el análisis de mermas y la planificación de producción.
 
 El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como base de datos, conectada mediante **PyMongo**.
+El proyecto meja las indicaciones dadas por el docente.
 
 ---
 
