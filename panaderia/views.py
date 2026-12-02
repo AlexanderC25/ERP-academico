@@ -130,7 +130,7 @@ def eliminar_producto(request, codigo):
                 {'$set': {'activo': False, 'fecha_actualizacion': datetime.now(timezone.utc)}}
             )
             if resultado.matched_count:
-                messages.success(request, 'Producto desactivado. Se conserva su historial de ventas.')
+                messages.success(request, 'Producto desactivado - Se conserva su historial de ventas.')
             else:
                 messages.error(request, 'No se encontró el producto.')
         except PyMongoError:
