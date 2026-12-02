@@ -7,13 +7,13 @@
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Django" src="https://img.shields.io/badge/Django-5.2%2B-092E20?logo=django&logoColor=white">
-  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Local%20%2F%20Atlas-47A248?logo=mongodb&logoColor=white">
   <img alt="Estado" src="https://img.shields.io/badge/Estado-Prototipo%20validado-success">
 </p>
 
 **PanApp** es una aplicación web tipo ERP desarrollada para **Bakehouse & Co.** Su objetivo es centralizar información y apoyar la administración diaria de una panadería: desde el registro de ventas y el control de ingredientes hasta el análisis de mermas y la planificación de producción.
 
-El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como base de datos, conectada mediante **PyMongo**.
+El proyecto utiliza **Django** para la aplicación web y **MongoDB local (predeterminado) o Atlas (opcional)** como base de datos, conectada mediante **PyMongo**.
 
 ---
 
@@ -68,7 +68,7 @@ Apoya la planificación de producción mediante escenarios de demanda. La propue
 |---|---|
 | Python 3.10+ | Lenguaje de programación |
 | Django 5.2+ | Framework de aplicación web |
-| MongoDB Atlas | Base de datos NoSQL |
+| MongoDB local / Atlas | Base de datos NoSQL |
 | PyMongo | Conexión y operaciones con MongoDB |
 | HTML y CSS | Estructura y presentación de interfaces |
 | Git y GitHub | Control de versiones y colaboración |
@@ -88,7 +88,7 @@ git --version
 ```
 
 Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
-- Una cuenta y un clúster en [MongoDB Atlas](https://www.mongodb.com/atlas)
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community) para el modo local. En Windows, instala como servicio y comprueba que esté iniciado. Atlas es opcional.
 
 ## 🚀 Instalación
 
@@ -180,6 +180,8 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 
 ## 🍃 Configuración de MongoDB Atlas
 
+**Opcional:** cambia `MONGODB_MODE=atlas` en `.env` para usar la nube. Los datos locales y de Atlas son independientes; no se sincronizan automáticamente.
+
 1. Ingresa a [MongoDB Atlas](https://www.mongodb.com/atlas) y abre tu proyecto.
 2. Verifica que tu clúster esté activo.
 3. En **Database Access**, crea o comprueba un usuario de base de datos con los permisos necesarios.
@@ -215,7 +217,7 @@ Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. A
 
 ## ▶️ Ejecución
 
-Desde la carpeta que contiene `manage.py`, con el entorno virtual activo y el archivo `.env` configurado, ejecuta:
+En Windows, después de instalar los requisitos e iniciar MongoDB, puedes abrir `iniciar.bat` con doble clic. También puedes ejecutar manualmente desde la carpeta que contiene `manage.py`, con el entorno virtual activo:
 
 ```bash
 python manage.py migrate
@@ -246,7 +248,7 @@ Este flujo se comprobó manualmente con una venta de 10 panes de mantequilla y e
 
 ## 🧪 Demostración paso a paso
 
-Registra estos datos desde la interfaz en una base de pruebas vacía (no es necesario insertar documentos manualmente en Atlas).
+Si no ejecutaste `cargar_demo.py`, registra estos datos desde la interfaz en una base de pruebas vacía (no es necesario insertar documentos manualmente en Atlas).
 
 **Inventario**
 
@@ -284,7 +286,8 @@ Registra estos datos desde la interfaz en una base de pruebas vacía (no es nece
 |---|---|
 | PowerShell bloquea la activación | Usa directamente `.\.venv\Scripts\python.exe` en lugar de `python` en los comandos de instalación, migración y ejecución. |
 | No se encuentra Django | Instala las dependencias con el Python del entorno virtual. |
-| Falta MONGODB_URI | Comprueba que el archivo se llame exactamente `.env` y esté junto a manage.py. |
+| MongoDB local no conecta | Comprueba que el servicio MongoDB esté iniciado y escuche en 127.0.0.1:27017. |
+| Falta MONGODB_URI (modo Atlas) | Comprueba que el archivo se llame exactamente `.env` y esté junto a manage.py. |
 | Error de conexión a Atlas | Revisa IP autorizada, usuario, contraseña, clúster y conexión a Internet. |
 | No aparecen productos o recetas | Registra productos e insumos en la base configurada antes de crear recetas. |
 | Puerto 8000 ocupado | Ejecuta `python manage.py runserver 8001` y abre http://127.0.0.1:8001/. |
@@ -320,6 +323,7 @@ ERP-academico/
 | Componente | Situación |
 |---|---|
 | Django y conexión MongoDB Atlas | Implementados |
+| Modo local y lanzador Windows | Implementados; pendientes de prueba en una instalación real |
 | Productos, inventario y recetas | Probados manualmente |
 | TPS: ventas y descuento de ingredientes | Prueba manual satisfactoria |
 | MIS: registro de mermas | Registro manual comprobado |
