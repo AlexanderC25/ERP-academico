@@ -1,9 +1,20 @@
 from datetime import datetime, timedelta, timezone
 import re
+import math
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from pymongo.errors import PyMongoError
 from .mongo import get_database, mongo_status
+
+
+def numero_valido(valor, campo):
+    try:
+        numero = float(valor)
+    except (ValueError, TypeError):
+        raise ValueError(f'Ingresa un valor numérico válido para {campo}.') from None
+    if not math.isfinite(numero):
+        raise ValueError(f'Ingresa un valor finito para {campo}.')
+    return numero
 
 
 def dashboard(request):
@@ -44,8 +55,8 @@ def crear_producto(request):
         nombre = request.POST.get('nombre', '').strip()
         categoria = request.POST.get('categoria', '').strip()
         descripcion = request.POST.get('descripcion', '').strip()
-        precio = float(request.POST.get('precio', ''))
-        costo_unitario = float(request.POST.get('costo_unitario') or 0)
+        precio = numero_valido(request.POST.get('precio', ''), 'precio')
+        costo_unitario = numero_valido(request.POST.get('costo_unitario') or 0, 'costo')
 
         if not codigo or not nombre or not categoria:
             raise ValueError('Completa el código, nombre y categoría.')
@@ -65,8 +76,8 @@ def crear_producto(request):
             'fecha_creacion': datetime.now(timezone.utc),
         })
         messages.success(request, f'Producto "{nombre}" registrado correctamente.')
-    except (ValueError, TypeError):
-        messages.error(request, 'Revisa los datos: el precio y el costo deben ser números válidos.')
+    except ValueError as exc:
+        messages.error(request, str(exc))
     except PyMongoError:
         messages.error(request, 'No se pudo guardar el producto. Revisa la conexión con MongoDB.')
     return redirect('productos')
@@ -84,8 +95,8 @@ def editar_producto(request, codigo):
             nombre = request.POST.get('nombre', '').strip()
             categoria = request.POST.get('categoria', '').strip()
             descripcion = request.POST.get('descripcion', '').strip()
-            precio = float(request.POST.get('precio', ''))
-            costo_unitario = float(request.POST.get('costo_unitario') or 0)
+            precio = numero_valido(request.POST.get('precio', ''), 'precio')
+            costo_unitario = numero_valido(request.POST.get('costo_unitario') or 0, 'costo')
             if not nombre or not categoria:
                 raise ValueError('Completa el nombre y la categoría.')
             if precio < 0 or costo_unitario < 0:
@@ -104,8 +115,8 @@ def editar_producto(request, codigo):
             )
             messages.success(request, f'Producto "{nombre}" actualizado correctamente.')
             return redirect('productos')
-        except (ValueError, TypeError):
-            messages.error(request, 'Revisa los datos: el precio y el costo deben ser números válidos.')
+        except ValueError as exc:
+            messages.error(request, str(exc))
         except PyMongoError:
             messages.error(request, 'No se pudo actualizar el producto. Revisa MongoDB.')
     return render(request, 'panaderia/editar_producto.html', {'producto': producto})
@@ -181,8 +192,8 @@ def inventario(request):
             codigo = request.POST.get('codigo', '').strip().upper()
             nombre = request.POST.get('nombre', '').strip()
             unidad = request.POST.get('unidad', '').strip()
-            stock = float(request.POST.get('stock', '0'))
-            costo = float(request.POST.get('costo_unitario', '0'))
+            stock = numero_valido(request.POST.get('stock', '0'), 'stock')
+            costo = numero_valido(request.POST.get('costo_unitario', '0'), 'costo')
             if not codigo or not nombre or not unidad:
                 raise ValueError('Completa código, nombre y unidad.')
             if stock < 0 or costo < 0:
@@ -202,8 +213,8 @@ def inventario(request):
                     'fecha_creacion': datetime.now(timezone.utc),
                 })
                 messages.success(request, f'Insumo "{nombre}" registrado correctamente.')
-        except (ValueError, TypeError):
-            messages.error(request, 'Revisa los datos: utiliza cantidades y costos numéricos válidos.')
+        except ValueError as exc:
+            messages.error(request, str(exc))
         except PyMongoError:
             messages.error(request, 'No se pudo guardar el insumo. Verifica MongoDB.')
         return redirect('inventario')
@@ -218,7 +229,7 @@ def recetas(request):
         try:
             producto_codigo = request.POST.get('producto_codigo', '').strip()
             insumo_codigo = request.POST.get('insumo_codigo', '').strip()
-            cantidad = float(request.POST.get('cantidad', '0'))
+            cantidad = numero_valido(request.POST.get('cantidad', '0'), 'cantidad')
             producto = db.productos.find_one({'codigo': producto_codigo, 'activo': True})
             insumo = db.insumos.find_one({'codigo': insumo_codigo})
             if not producto or not insumo:
@@ -231,8 +242,8 @@ def recetas(request):
                 upsert=True
             )
             messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
-        except (ValueError, TypeError):
-            messages.error(request, 'Revisa los datos de la receta.')
+        except ValueError as exc:
+            messages.error(request, str(exc))
         except PyMongoError:
             messages.error(request, 'No se pudo guardar la receta. Verifica MongoDB.')
         return redirect('recetas')
