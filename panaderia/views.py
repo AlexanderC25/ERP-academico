@@ -11,7 +11,7 @@ def numero_valido(valor, campo):
     try:
         numero = float(valor)
     except (ValueError, TypeError):
-        raise ValueError(f'Ingresa un valor numérico válido para {campo}.') from None
+        raise ValueError(f'Ingresa un valor numérico válido para {campo}') from None
     if not math.isfinite(numero):
         raise ValueError(f'Ingresa un valor finito para {campo}')
     return numero
