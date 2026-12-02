@@ -26,14 +26,14 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB local (predet
 - [Instalación](#-instalación)
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
 - [Ejecución](#-ejecución)
-- [Flujo principal](#-flujo-principal)
+- [Flujo principal](#-flujo-principal-de-funcionamiento)
 - [Demostración](#-demostración-paso-a-paso)
 - [Solución de problemas](#-solución-de-problemas)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Seguridad](#-seguridad)
 - [Estado del proyecto](#-estado-del-proyecto)
-- [Documentación](#-documentación)
-- [Equipo](#-equipo)
+- [Documentación](#-documentación-técnica)
+- [Equipo](#-equipo-de-desarrollo)
 
 ## 🎯 Objetivo
 
@@ -94,7 +94,7 @@ Si aparece un número de versión, Git está disponible. Si PowerShell indica qu
 
 ### 1. Descargar PanApp
 
-Puedes [descargar el ZIP de la rama main](https://github.com/AlexanderC25/ERP-academico/archive/refs/heads/main.zip), extraerlo y abrir la carpeta que contiene manage.py en VS Code. Si eliges ZIP, omite los pasos de clonado y comprobación de rama y continúa en el paso 3. Para colaborar y recibir actualizaciones, se recomienda Git.
+Puedes [descargar el ZIP de la rama main](https://github.com/AlexanderC25/ERP-academico/archive/refs/heads/main.zip), extraerlo y abrir la carpeta que contiene manage.py en VS Code. Si eliges ZIP, omite los pasos de clonado y comprobación de rama y continúa en el paso 2. Para colaborar y recibir actualizaciones, se recomienda Git.
 
 **Opción Git:**
 
@@ -111,17 +111,7 @@ Este comando descarga el repositorio y deja seleccionada directamente la rama `m
 
 **Importante:** ejecuta el comando desde una carpeta que todavía no contenga otra carpeta llamada `ERP-academico`. Si esa carpeta ya existe, entra en ella y actualízala con `git pull origin main`, en lugar de volver a clonarla.
 
-### 2. Comprobar la rama
-
-Verifica que estás en la rama correcta:
-
-```bash
-git branch
-```
-
-La rama activa aparece marcada con un asterisco (`*`) y debe ser `main`.
-
-### 3. Crear un entorno virtual
+### 2. Crear un entorno virtual
 
 ```bash
 python -m venv .venv
@@ -144,7 +134,7 @@ Actívalo según tu terminal:
 source .venv/bin/activate
 ```
 
-### 4. Instalar dependencias
+### 3. Instalar dependencias
 
 Con el entorno virtual activado:
 
@@ -152,7 +142,7 @@ Con el entorno virtual activado:
 python -m pip install -r requirements.txt
 ```
 
-### 5. Crear el archivo de configuración
+### 4. Crear el archivo de configuración
 
 En la carpeta raíz del proyecto, crea tu archivo local `.env` a partir de la plantilla:
 
@@ -177,6 +167,10 @@ ALLOWED_HOSTS=127.0.0.1,localhost
 ```
 
 Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
+
+### Comprobación opcional
+
+Ejecuta `git branch`. Si ves `* main`, estás en la rama correcta.
 
 ## 🍃 Configuración de MongoDB Atlas
 
