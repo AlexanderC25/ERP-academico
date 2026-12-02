@@ -8,7 +8,7 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Django" src="https://img.shields.io/badge/Django-5.2%2B-092E20?logo=django&logoColor=white">
   <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white">
-  <img alt="Estado" src="https://img.shields.io/badge/Estado-En%20desarrollo-orange">
+  <img alt="Estado" src="https://img.shields.io/badge/Estado-Prototipo%20validado-success">
 </p>
 
 **PanApp** es una aplicación web tipo ERP desarrollada para **Bakehouse & Co.** Su objetivo es centralizar información y apoyar la administración diaria de una panadería: desde el registro de ventas y el control de ingredientes hasta el análisis de mermas y la planificación de producción.
@@ -27,7 +27,8 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB Atlas** como 
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
 - [Ejecución](#-ejecución)
 - [Flujo principal](#-flujo-principal)
-- [Datos de prueba](#-datos-de-prueba)
+- [Demostración](#-demostración-paso-a-paso)
+- [Solución de problemas](#-solución-de-problemas)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Seguridad](#-seguridad)
 - [Estado del proyecto](#-estado-del-proyecto)
@@ -53,13 +54,13 @@ Gestiona las operaciones del día a día. El flujo de ventas relaciona cada prod
 
 ### 📊 MIS — Sistema de información gerencial
 
-Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada. La pérdida económica puede estimarse mediante cantidad desperdiciada × costo unitario del producto o insumo, según el modelo implementado.
+Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada. La pérdida económica se estima mediante cantidad desperdiciada × costo unitario del producto.
 
 ### 🧠 DSS — Sistema de soporte a decisiones
 
 Apoya la planificación de producción mediante escenarios de demanda. La propuesta contempla comparar una alternativa conservadora (-20 %), una estimación basada en el promedio de ventas de los últimos siete días y una alternativa alta (+20 %).
 
-> **Estado:** Los módulos TPS, MIS y DSS ya cuentan con vistas, rutas e interfaces dentro de esta rama. Aun así, deben completarse las pruebas funcionales de extremo a extremo antes de considerar el sistema listo para producción.
+> **Estado:** Prototipo académico con pruebas funcionales manuales de ventas, inventario, recetas, mermas y escenarios DSS. No constituye una certificación para producción.
 
 ## 💻 Tecnologías
 
@@ -91,7 +92,11 @@ Si aparece un número de versión, Git está disponible. Si PowerShell indica qu
 
 ## 🚀 Instalación
 
-### 1. Clonar directamente la rama de PanApp
+### 1. Descargar PanApp
+
+Puedes [descargar el ZIP de la rama panapp-django](https://github.com/AlexanderC25/ERP-academico/archive/refs/heads/panapp-django.zip), extraerlo y abrir la carpeta que contiene manage.py en VS Code. Si eliges ZIP, omite los pasos de clonado y comprobación de rama y continúa en el paso 3. Para colaborar y recibir actualizaciones, se recomienda Git.
+
+**Opción Git:**
 
 Antes de clonar, comprueba que Git esté instalado y que PowerShell lo reconozca con `git --version`. Si acabas de instalar Git, cierra y vuelve a abrir la terminal.
 
@@ -185,7 +190,7 @@ Los nombres de las variables deben mantenerse como aparecen en `.env.example`.
 
 **Importante:** la contraseña puede contener caracteres que deben codificarse para una URI. No publiques la cadena de conexión ni la envíes por chats.
 
-Antes de registrar ventas, prepara los datos necesarios en las colecciones utilizadas por la aplicación, como productos, insumos y recetas. El entorno de desarrollo que se había comprobado tenía 1 producto, 5 insumos y 0 recetas; por ello todavía falta completar las recetas para probar el descuento automático.
+Cada integrante puede utilizar su propio clúster y registrar datos desde la interfaz. Si el equipo comparte un clúster, solicita al administrador un usuario autorizado por un canal seguro y la autorización de tu IP. Los datos de MongoDB no se descargan al clonar el repositorio.
 
 ## 🔁 Sincronizar tus cambios con GitHub
 
@@ -213,8 +218,12 @@ Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. A
 Desde la carpeta que contiene `manage.py`, con el entorno virtual activo y el archivo `.env` configurado, ejecuta:
 
 ```bash
+python manage.py migrate
+python manage.py check
 python manage.py runserver
 ```
+
+Las migraciones preparan SQLite para los componentes internos de Django; los datos operativos permanecen en MongoDB.
 
 Abre en el navegador:
 
@@ -233,44 +242,52 @@ El flujo esperado para controlar el consumo de ingredientes es:
 5. Calcular el consumo de ingredientes a partir de los productos vendidos y sus recetas.
 6. Registrar los movimientos y actualizar las existencias del inventario.
 
-Este flujo debe probarse con datos de ejemplo antes de utilizarse con información real.
+Este flujo se comprobó manualmente con una venta de 10 panes de mantequilla y el descuento correspondiente de cuatro ingredientes.
 
-## 🧪 Datos de prueba orientativos
+## 🧪 Demostración paso a paso
 
-Los siguientes documentos son ejemplos conceptuales para preparar datos de prueba en MongoDB. **Adapta los nombres de campos y relaciones al esquema que utiliza el código actual**; no los insertes directamente sin comprobar el modelo de datos.
+Registra estos datos desde la interfaz en una base de pruebas vacía (no es necesario insertar documentos manualmente en Atlas).
 
-**Producto**
-```javascript
-{
-  codigo: "PAN001",
-  nombre: "Pan tradicional",
-  precio: 0.25,
-  costo_unitario: 0.10,
-  activo: true
-}
-```
+**Inventario**
 
-**Insumo**
-```javascript
-{
-  codigo: "HAR001",
-  nombre: "Harina",
-  unidad: "kg",
-  stock: 30,
-  costo_unitario: 1.20
-}
-```
+| Código | Insumo | Unidad | Existencia | Costo unitario |
+|---|---|---|---:|---:|
+| INS-001 | Harina | kg | 60 | 1.20 |
+| INS-002 | Azúcar | kg | 30 | 1.10 |
+| INS-003 | Huevos | unidad | 200 | 0.15 |
+| INS-004 | Mantequilla | kg | 15 | 4.50 |
+| INS-005 | Levadura | kg | 5 | 6.00 |
 
-**Receta**
-```javascript
-{
-  producto_codigo: "PAN001",
-  insumo_codigo: "HAR001",
-  cantidad: 0.05
-}
-```
+**Productos:** registra Pan de mantequilla con un código único, precio de venta de $0.50 y costo unitario de $0.25.
 
-Con los datos de ejemplo se puede preparar una prueba controlada: registrar una venta de pan tradicional, verificar el cálculo de harina consumida según la receta y confirmar que el inventario se actualice correctamente.
+**Recetas:** asocia al producto harina (0.100 kg), azúcar (0.020 kg), mantequilla (0.030 kg) y levadura (0.005 kg), por unidad.
+
+**Ventas:** registra 10 unidades. El total esperado es $5.00.
+
+| Insumo | Existencia esperada después de la venta |
+|---|---:|
+| Harina | 59 kg |
+| Azúcar | 29.8 kg |
+| Huevos | 200 unidades |
+| Mantequilla | 14.7 kg |
+| Levadura | 4.95 kg |
+
+**Mermas y MIS:** registra una unidad no vendida. La pérdida esperada es $0.25 y el indicador de unidades desperdiciadas es 1.
+
+**Producción DSS:** con únicamente esa venta dentro de los últimos siete días, introduce un factor de demanda de 1.5. El promedio diario es 1.43 y los escenarios esperados son 2, 2 y 3 unidades (conservador, estimado y alto). Los tres escenarios se calculan sobre el promedio sin redondear multiplicado por el factor; se redondea al final.
+
+> El costo unitario del producto de esta demostración se introduce como dato de prueba; no se afirma que sea el costo calculado de sus ingredientes.
+
+## 🛠️ Solución de problemas
+
+| Problema | Solución |
+|---|---|
+| PowerShell bloquea la activación | Usa directamente `.\.venv\Scripts\python.exe` en lugar de `python` en los comandos de instalación, migración y ejecución. |
+| No se encuentra Django | Instala las dependencias con el Python del entorno virtual. |
+| Falta MONGODB_URI | Comprueba que el archivo se llame exactamente `.env` y esté junto a manage.py. |
+| Error de conexión a Atlas | Revisa IP autorizada, usuario, contraseña, clúster y conexión a Internet. |
+| No aparecen productos o recetas | Registra productos e insumos en la base configurada antes de crear recetas. |
+| Puerto 8000 ocupado | Ejecuta `python manage.py runserver 8001` y abre http://127.0.0.1:8001/. |
 
 ## 📁 Estructura del proyecto
 
@@ -300,20 +317,15 @@ ERP-academico/
 
 ## 🚧 Estado del proyecto
 
-PanApp se encuentra en etapa de desarrollo y validación. El avance de los módulos debe actualizarse conforme se completen y prueben sus funcionalidades.
-
 | Componente | Situación |
 |---|---|
-| Estructura inicial Django | Creada |
-| Plantilla de configuración `.env.example` | Disponible |
-| Conexión con MongoDB Atlas | Implementada mediante PyMongo; requiere `.env` local |
-| Gestión de productos (CRUD) | Implementada en la aplicación |
-| Gestión de insumos e inventario | Implementada en la aplicación |
-| Gestión de recetas | Implementada en la aplicación |
-| TPS — Registro de ventas y descuento de ingredientes | Implementado; pendiente prueba integral de inventario |
-| MIS — Registro de mermas e indicadores | Implementado; pendiente validación de resultados |
-| DSS — Escenarios de planificación de producción | Implementado; pendiente validación con datos reales |
-| Datos de prueba completos y recetas | Pendientes de cargar y comprobar |
+| Django y conexión MongoDB Atlas | Implementados |
+| Productos, inventario y recetas | Probados manualmente |
+| TPS: ventas y descuento de ingredientes | Prueba manual satisfactoria |
+| MIS: registro de mermas | Registro manual comprobado |
+| DSS: escenarios de demanda | Prueba manual satisfactoria con factor 1.5 |
+| Decimales de inventario y DSS | Correcciones publicadas |
+| Pruebas exhaustivas y despliegue de producción | No certificados |
 
 ## 📚 Documentación técnica
 
