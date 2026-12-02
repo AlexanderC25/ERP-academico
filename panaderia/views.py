@@ -328,12 +328,12 @@ def decisiones(request):
     comparacion = []
     for codigo, total in totales.items():
         promedio = total / 7
-        base = round(promedio)
+        base = promedio * factor
         comparacion.append({
             'producto': nombres.get(codigo, codigo),
             'promedio': round(promedio, 2),
             'conservador': round(base * 0.8),
-            'estimado': max(0, round(promedio * factor)),
+            'estimado': max(0, round(base)),
             'alto': round(base * 1.2),
         })
     return render(request, 'panaderia/decisiones.html', {
