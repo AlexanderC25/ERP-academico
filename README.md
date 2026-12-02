@@ -94,7 +94,7 @@ Si aparece un número de versión, Git está disponible. Si PowerShell indica qu
 
 ### 1. Descargar PanApp
 
-Puedes [descargar el ZIP de la rama panapp-django](https://github.com/AlexanderC25/ERP-academico/archive/refs/heads/panapp-django.zip), extraerlo y abrir la carpeta que contiene manage.py en VS Code. Si eliges ZIP, omite los pasos de clonado y comprobación de rama y continúa en el paso 3. Para colaborar y recibir actualizaciones, se recomienda Git.
+Puedes [descargar el ZIP de la rama main](https://github.com/AlexanderC25/ERP-academico/archive/refs/heads/main.zip), extraerlo y abrir la carpeta que contiene manage.py en VS Code. Si eliges ZIP, omite los pasos de clonado y comprobación de rama y continúa en el paso 3. Para colaborar y recibir actualizaciones, se recomienda Git.
 
 **Opción Git:**
 
@@ -103,13 +103,13 @@ Antes de clonar, comprueba que Git esté instalado y que PowerShell lo reconozca
 Abre PowerShell o una terminal en la carpeta donde quieras guardar el proyecto. Ejecuta:
 
 ```bash
-git clone -b panapp-django https://github.com/AlexanderC25/ERP-academico.git
+git clone -b main https://github.com/AlexanderC25/ERP-academico.git
 cd ERP-academico
 ```
 
-Este comando descarga el repositorio y deja seleccionada directamente la rama `panapp-django`, por lo que no necesitas cambiar de rama después.
+Este comando descarga el repositorio y deja seleccionada directamente la rama `main`, por lo que no necesitas cambiar de rama después.
 
-**Importante:** ejecuta el comando desde una carpeta que todavía no contenga otra carpeta llamada `ERP-academico`. Si esa carpeta ya existe, entra en ella y actualízala con `git pull origin panapp-django`, en lugar de volver a clonarla.
+**Importante:** ejecuta el comando desde una carpeta que todavía no contenga otra carpeta llamada `ERP-academico`. Si esa carpeta ya existe, entra en ella y actualízala con `git pull origin main`, en lugar de volver a clonarla.
 
 ### 2. Comprobar la rama
 
@@ -119,7 +119,7 @@ Verifica que estás en la rama correcta:
 git branch
 ```
 
-La rama activa aparece marcada con un asterisco (`*`) y debe ser `panapp-django`.
+La rama activa aparece marcada con un asterisco (`*`) y debe ser `main`.
 
 ### 3. Crear un entorno virtual
 
@@ -197,12 +197,12 @@ Cada integrante puede utilizar su propio clúster y registrar datos desde la int
 Cuando modifiques el proyecto en tu computadora y quieras actualizar esta rama, abre una terminal en la carpeta que contiene `manage.py` y ejecuta:
 
 ```bash
-git pull origin panapp-django
+git pull origin main
 git status
 git add .
 git status
 git commit -m "Describe brevemente tus cambios"
-git push origin panapp-django
+git push origin main
 ```
 
 - `git pull` descarga los cambios más recientes de GitHub.
@@ -341,7 +341,7 @@ ERP-academico/
 ## 📌 Repositorio
 
 - **Proyecto:** [AlexanderC25/ERP-academico](https://github.com/AlexanderC25/ERP-academico)
-- **Rama de desarrollo:** `panapp-django`
+- **Rama de desarrollo:** `main`
 
 ---
 
