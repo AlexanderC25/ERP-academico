@@ -33,6 +33,7 @@
 </section>
 
 <h2>Ingredientes registrados</h2>
+<div class='table-wrap'>
 <table>
   <tr><th>Producto</th><th>Insumo</th><th>Cantidad por producto</th><th>Acción</th></tr>
   {% for r in recetas %}
@@ -46,4 +47,5 @@
   <tr><td colspan='4'>Todavía no hay ingredientes asociados a productos.</td></tr>
   {% endfor %}
 </table>
+</div>
 {% endblock %}
