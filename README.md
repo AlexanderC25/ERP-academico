@@ -22,6 +22,7 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB local (predet
 - [Objetivo](#-objetivo)
 - [Módulos del sistema](#-módulos-del-sistema)
 - [Tecnologías](#-tecnologías)
+- [Instalación y ejecución automática en Windows](#-instalación-y-ejecución-automática-en-windows)
 - [Requisitos previos](#-requisitos-previos)
 - [Instalación](#-instalación)
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
@@ -73,6 +74,61 @@ Apoya la planificación de producción mediante escenarios de demanda. La propue
 | HTML y CSS | Estructura y presentación de interfaces |
 | Git y GitHub | Control de versiones y colaboración |
 | SQLite | Base de datos para los componentes internos de Django |
+
+## 🚀 Instalación y ejecución automática en Windows
+
+PanApp incorpora un archivo `iniciar.bat` que automatiza la instalación de los requisitos y el arranque del sistema.
+
+### Requisitos previos
+
+- Windows 10 u 11 compatible con MongoDB.
+- Conexión a Internet para la primera instalación.
+- Administrador de paquetes WinGet.
+- Permisos de administrador cuando sean solicitados.
+
+### Primera ejecución
+
+1. Descargar el proyecto desde GitHub mediante **Code → Download ZIP**.
+2. Extraer completamente el archivo ZIP.
+3. Abrir la carpeta que contiene `manage.py`.
+4. Hacer doble clic en `iniciar.bat`.
+5. Aceptar los permisos de instalación cuando sean solicitados.
+6. Esperar a que finalice la configuración y se abra PanApp en el navegador. Si el instalador solicita volver a ejecutar el archivo, hacerlo.
+
+El archivo automatiza las siguientes tareas:
+
+- Detección e instalación de Python.
+- Creación del entorno virtual.
+- Instalación de las dependencias.
+- Detección e instalación de MongoDB Community Server.
+- Configuración de la conexión local.
+- Aplicación de las migraciones de Django.
+- Carga de datos de demostración cuando la base está vacía.
+- Inicio del servidor y apertura del navegador.
+
+### Ejecuciones posteriores
+
+Una vez instalado el sistema, únicamente se debe hacer doble clic en `iniciar.bat`.
+
+PanApp estará disponible en:
+
+http://127.0.0.1:8000/
+
+El sistema puede funcionar sin conexión a Internet utilizando MongoDB local.
+
+### Persistencia de datos
+
+Los datos registrados se conservan en MongoDB local incluso después de cerrar el programa o apagar la computadora. La carga de demostración no sobrescribe los registros existentes.
+
+### Cierre del sistema
+
+Para detener PanApp, cerrar la ventana del servidor o presionar `Ctrl + C`.
+
+### Solución de problemas
+
+Si MongoDB no inicia, comprobar el servicio MongoDB mediante `services.msc` y configurar su tipo de inicio como automático.
+
+Si faltan requisitos, comprobar la conexión a Internet, la disponibilidad de WinGet y los permisos de instalación.
 
 ## 📋 Requisitos previos
 
