@@ -22,19 +22,21 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB local (predet
 - [Objetivo](#-objetivo)
 - [Módulos del sistema](#-módulos-del-sistema)
 - [Tecnologías](#-tecnologías)
-- [Instalación y ejecución automática en Windows](#-instalación-y-ejecución-automática-en-windows)
 - [Requisitos previos](#-requisitos-previos)
+- [Instalación y ejecución automática en Windows](#-instalación-y-ejecución-automática-en-windows)
 - [Instalación manual](#-instalación-manual)
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
 - [Ejecución manual](#-ejecución-manual)
 - [Flujo principal](#-flujo-principal-de-funcionamiento)
 - [Demostración](#-demostración-paso-a-paso)
+- [Sincronizar tus cambios con GitHub](#-sincronizar-tus-cambios-con-github)
 - [Solución de problemas](#-solución-de-problemas)
 - [Estructura del proyecto](#-estructura-del-proyecto)
 - [Seguridad](#-seguridad)
 - [Estado del proyecto](#-estado-del-proyecto)
 - [Documentación](#-documentación-técnica)
 - [Equipo](#-equipo-de-desarrollo)
+- [Repositorio](#-repositorio)
 
 ## 🎯 Objetivo
 
@@ -74,6 +76,23 @@ Apoya la planificación de producción mediante escenarios de demanda. La propue
 | HTML y CSS | Estructura y presentación de interfaces |
 | Git y GitHub | Control de versiones y colaboración |
 | SQLite | Base de datos para los componentes internos de Django |
+
+## 📋 Requisitos previos
+
+Antes de comenzar, instala o prepara:
+
+- [Python 3.10 o superior](https://www.python.org/downloads/)
+- [Git para Windows](https://git-scm.com/download/win) (en Windows, instala Git y selecciona **“Git from the command line and also from 3rd-party software”** en la configuración del PATH).
+- Un editor de código, preferiblemente [Visual Studio Code](https://code.visualstudio.com/)
+
+**Comprobar Git en Windows:** después de instalarlo, cierra y vuelve a abrir PowerShell o la terminal de VS Code y ejecuta:
+
+```powershell
+git --version
+```
+
+Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community) para el modo local. En Windows, instala como servicio y comprueba que esté iniciado. Atlas es opcional.
 
 ## 🚀 Instalación y ejecución automática en Windows
 
@@ -129,23 +148,6 @@ Para detener PanApp, cerrar la ventana del servidor o presionar `Ctrl + C`.
 Si MongoDB no inicia, comprobar el servicio MongoDB mediante `services.msc` y configurar su tipo de inicio como automático.
 
 Si faltan requisitos, comprobar la conexión a Internet, la disponibilidad de WinGet y los permisos de instalación.
-
-## 📋 Requisitos previos
-
-Antes de comenzar, instala o prepara:
-
-- [Python 3.10 o superior](https://www.python.org/downloads/)
-- [Git para Windows](https://git-scm.com/download/win) (en Windows, instala Git y selecciona **“Git from the command line and also from 3rd-party software”** en la configuración del PATH).
-- Un editor de código, preferiblemente [Visual Studio Code](https://code.visualstudio.com/)
-
-**Comprobar Git en Windows:** después de instalarlo, cierra y vuelve a abrir PowerShell o la terminal de VS Code y ejecuta:
-
-```powershell
-git --version
-```
-
-Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
-- [MongoDB Community Server](https://www.mongodb.com/try/download/community) para el modo local. En Windows, instala como servicio y comprueba que esté iniciado. Atlas es opcional.
 
 ## 📦 Instalación manual
 
@@ -245,27 +247,6 @@ Ejecuta `git branch`. Si ves `* main`, estás en la rama correcta.
 
 Cada integrante puede utilizar su propio clúster y registrar datos desde la interfaz. Si el equipo comparte un clúster, solicita al administrador un usuario autorizado por un canal seguro y la autorización de tu IP. Los datos de MongoDB no se descargan al clonar el repositorio.
 
-## 🔁 Sincronizar tus cambios con GitHub
-
-Cuando modifiques el proyecto en tu computadora y quieras actualizar esta rama, abre una terminal en la carpeta que contiene `manage.py` y ejecuta:
-
-```bash
-git pull origin main
-git status
-git add .
-git status
-git commit -m "Describe brevemente tus cambios"
-git push origin main
-```
-
-- `git pull` descarga los cambios más recientes de GitHub.
-- `git status` permite revisar qué archivos cambiaron y qué se va a subir.
-- `git add .` prepara los archivos nuevos y modificados.
-- `git commit` guarda una versión local de los cambios.
-- `git push` publica el commit en GitHub.
-
-Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
-
 ## 💻 Ejecución manual
 
 En Windows, después de instalar los requisitos e iniciar MongoDB, puedes abrir `iniciar.bat` con doble clic. También puedes ejecutar manualmente desde la carpeta que contiene `manage.py`, con el entorno virtual activo:
@@ -330,6 +311,27 @@ Si no ejecutaste `cargar_demo.py`, registra estos datos desde la interfaz en una
 **Producción DSS:** con únicamente esa venta dentro de los últimos siete días, introduce un factor de demanda de 1.5. El promedio diario es 1.43 y los escenarios esperados son 2, 2 y 3 unidades (conservador, estimado y alto). Los tres escenarios se calculan sobre el promedio sin redondear multiplicado por el factor; se redondea al final.
 
 > El costo unitario del producto de esta demostración se introduce como dato de prueba; no se afirma que sea el costo calculado de sus ingredientes.
+
+## 🔁 Sincronizar tus cambios con GitHub
+
+Cuando modifiques el proyecto en tu computadora y quieras actualizar esta rama, abre una terminal en la carpeta que contiene `manage.py` y ejecuta:
+
+```bash
+git pull origin main
+git status
+git add .
+git status
+git commit -m "Describe brevemente tus cambios"
+git push origin main
+```
+
+- `git pull` descarga los cambios más recientes de GitHub.
+- `git status` permite revisar qué archivos cambiaron y qué se va a subir.
+- `git add .` prepara los archivos nuevos y modificados.
+- `git commit` guarda una versión local de los cambios.
+- `git push` publica el commit en GitHub.
+
+Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
 
 ## 🔧 Solución de problemas
 
