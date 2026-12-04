@@ -13,7 +13,7 @@
     <select name='producto' required>
       <option value=''>Selecciona...</option>
       {% for p in productos %}
-        <option value='{{ p.codigo }}'>{{ p.nombre }} — ${{ p.precio }}</option>
+        <option value='{{ p.codigo }}'>{{ p.nombre }} — ${{ p.precio|floatformat:2 }}</option>
       {% endfor %}
     </select>
   </label>
