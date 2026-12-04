@@ -1,1 +1,69 @@
-{% extends 'base.html' %}{% block title %}Mermas MIS{% endblock %}{% block content %}<h1>Mermas y costos · MIS</h1><p><b>Indicador 1:</b> pérdida económica = suma de cantidad desperdiciada × costo unitario. Período: registros consultados.</p><p><b>Indicador 2:</b> unidades desperdiciadas = suma de cantidades registradas. Período: registros consultados.</p><div class='cards'><div class='card'><h2>$ {{ total_perdida|floatformat:2 }}</h2><p>Pérdida económica acumulada</p></div><div class='card'><h2>{{ unidades }}</h2><p>Unidades desperdiciadas</p></div></div><form method='post'>{% csrf_token %}<h2>Registrar desperdicio</h2><label>Producto<select name='producto' required><option value=''>Selecciona...</option>{% for p in productos %}<option value='{{ p.codigo }}'>{{ p.nombre }}</option>{% endfor %}</select></label><label>Cantidad<input type='number' name='cantidad' min='1' required></label><label>Motivo<input name='motivo' value='No vendido'></label><button>Guardar merma</button></form><h2>Registros</h2><table><tr><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Costo</th><th>Motivo</th></tr>{% for m in registros %}<tr><td>{{ m.fecha|date:'d/m/Y' }}</td><td>{{ m.producto }}</td><td>{{ m.cantidad }}</td><td>$ {{ m.costo_total }}</td><td>{{ m.motivo }}</td></tr>{% empty %}<tr><td colspan='5'>No hay mermas registradas.</td></tr>{% endfor %}</table>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}Mermas MIS{% endblock %}
+
+{% block content %}
+<h1>Mermas y costos · MIS</h1>
+
+<p><b>Indicador 1:</b> pérdida económica = suma de cantidad desperdiciada × costo unitario. Cálculo basado en las 100 mermas más recientes como máximo.</p>
+<p><b>Indicador 2:</b> unidades desperdiciadas = suma de cantidades registradas. Cálculo basado en las 100 mermas más recientes como máximo.</p>
+
+<div class='cards'>
+  <div class='card'>
+    <h2>$ {{ total_perdida|floatformat:2 }}</h2>
+    <p>Pérdida económica acumulada</p>
+  </div>
+  <div class='card'>
+    <h2>{{ unidades }}</h2>
+    <p>Unidades desperdiciadas</p>
+  </div>
+</div>
+
+<form method='post'>
+  {% csrf_token %}
+  <h2>Registrar desperdicio</h2>
+
+  <label>Producto
+    <select name='producto' required>
+      <option value=''>Selecciona...</option>
+      {% for p in productos %}
+        <option value='{{ p.codigo }}'>{{ p.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Cantidad
+    <input type='number' name='cantidad' min='1' required>
+  </label>
+
+  <label>Motivo
+    <input name='motivo' value='No vendido'>
+  </label>
+
+  <button>Guardar merma</button>
+</form>
+
+<h2>Registros</h2>
+<table>
+  <tr>
+    <th>Fecha</th>
+    <th>Producto</th>
+    <th>Cantidad</th>
+    <th>Costo</th>
+    <th>Motivo</th>
+  </tr>
+  {% for m in registros %}
+    <tr>
+      <td>{{ m.fecha|date:'d/m/Y' }}</td>
+      <td>{{ m.producto }}</td>
+      <td>{{ m.cantidad }}</td>
+      <td>$ {{ m.costo_total }}</td>
+      <td>{{ m.motivo }}</td>
+    </tr>
+  {% empty %}
+    <tr>
+      <td colspan='5'>No hay mermas registradas.</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}
