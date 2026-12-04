@@ -24,9 +24,9 @@ El proyecto utiliza **Django** para la aplicación web y **MongoDB local (predet
 - [Tecnologías](#-tecnologías)
 - [Instalación y ejecución automática en Windows](#-instalación-y-ejecución-automática-en-windows)
 - [Requisitos previos](#-requisitos-previos)
-- [Instalación](#-instalación)
+- [Instalación manual](#-instalación-manual)
 - [Configuración de MongoDB Atlas](#-configuración-de-mongodb-atlas)
-- [Ejecución](#-ejecución)
+- [Ejecución manual](#-ejecución-manual)
 - [Flujo principal](#-flujo-principal-de-funcionamiento)
 - [Demostración](#-demostración-paso-a-paso)
 - [Solución de problemas](#-solución-de-problemas)
@@ -147,7 +147,7 @@ git --version
 Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
 - [MongoDB Community Server](https://www.mongodb.com/try/download/community) para el modo local. En Windows, instala como servicio y comprueba que esté iniciado. Atlas es opcional.
 
-## 🚀 Instalación manual
+## 📦 Instalación manual
 
 ### 1. Descargar PanApp
 
@@ -266,7 +266,7 @@ git push origin main
 
 Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
 
-## ▶️ Ejecución manual
+## 💻 Ejecución manual
 
 En Windows, después de instalar los requisitos e iniciar MongoDB, puedes abrir `iniciar.bat` con doble clic. También puedes ejecutar manualmente desde la carpeta que contiene `manage.py`, con el entorno virtual activo:
 
@@ -331,7 +331,7 @@ Si no ejecutaste `cargar_demo.py`, registra estos datos desde la interfaz en una
 
 > El costo unitario del producto de esta demostración se introduce como dato de prueba; no se afirma que sea el costo calculado de sus ingredientes.
 
-## 🛠️ Solución de problemas
+## 🔧 Solución de problemas
 
 | Problema | Solución |
 |---|---|
