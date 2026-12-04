@@ -11,7 +11,7 @@ MIDDLEWARE = ['django.middleware.security.SecurityMiddleware', 'django.contrib.s
 ROOT_URLCONF = 'config.urls'
 TEMPLATES = [{'BACKEND':'django.template.backends.django.DjangoTemplates','DIRS':[BASE_DIR / 'templates'],'APP_DIRS':True,'OPTIONS':{'context_processors':['django.template.context_processors.request', 'django.contrib.messages.context_processors.messages']}}]
 WSGI_APPLICATION = 'config.wsgi.application'
-# Los datos operativos se guardan en MongoDB Atlas mediante PyMongo.
+# Los datos operativos se guardan mediante PyMongo en MongoDB local o Atlas, según la configuración.
 DATABASES = {'default': {'ENGINE':'django.db.backends.sqlite3','NAME':BASE_DIR / 'django_internal.sqlite3'}}
 LANGUAGE_CODE='es'
 TIME_ZONE='America/Guayaquil'
