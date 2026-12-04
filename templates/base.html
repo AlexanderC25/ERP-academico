@@ -10,14 +10,14 @@
 <header>
   <div class='brand'>🥐 PanApp <small>Bakehouse y Co.</small></div>
   <nav>
-    <a href='/'>Inicio</a>
-    <a href='/productos/'>Productos</a>
-    <a href='/ventas/'>Ventas</a>
-    <a href='/inventario/'>Inventario</a>
-    <a href='/recetas/'>Recetas</a>
-    <a href='/mermas/'>Mermas y MIS</a>
-    <a href='/decisiones/'>Producción DSS</a>
-  </nav>
+    <a href="{% url 'dashboard' %}">Inicio</a>
+    <a href="{% url 'productos' %}">Productos</a>
+    <a href="{% url 'ventas' %}">Ventas</a>
+    <a href="{% url 'inventario' %}">Inventario</a>
+    <a href="{% url 'recetas' %}">Recetas</a>
+    <a href="{% url 'mermas' %}">Mermas y MIS</a>
+    <a href="{% url 'decisiones' %}">Producción DSS</a>
+</nav>
 </header>
 <main>
   {% if messages %}
