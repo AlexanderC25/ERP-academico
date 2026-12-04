@@ -72,6 +72,7 @@ Apoya la planificación de producción mediante escenarios de demanda. La propue
 | PyMongo | Conexión y operaciones con MongoDB |
 | HTML y CSS | Estructura y presentación de interfaces |
 | Git y GitHub | Control de versiones y colaboración |
+| SQLite | Base de datos para los componentes internos de Django |
 
 ## 📋 Requisitos previos
 
@@ -90,7 +91,7 @@ git --version
 Si aparece un número de versión, Git está disponible. Si PowerShell indica que `git` no se reconoce, revisa que Git esté instalado y agregado al PATH; luego abre una terminal nueva.
 - [MongoDB Community Server](https://www.mongodb.com/try/download/community) para el modo local. En Windows, instala como servicio y comprueba que esté iniciado. Atlas es opcional.
 
-## 🚀 Instalación
+## 🚀 Instalación manual
 
 ### 1. Descargar PanApp
 
@@ -209,7 +210,7 @@ git push origin main
 
 Si Git indica que no hay cambios para confirmar, no necesitas crear un commit. Antes de ejecutar `git add .`, comprueba que el archivo `.env` y las carpetas del entorno virtual estén excluidos mediante `.gitignore`. **No subas credenciales ni archivos privados.**
 
-## ▶️ Ejecución
+## ▶️ Ejecución manual
 
 En Windows, después de instalar los requisitos e iniciar MongoDB, puedes abrir `iniciar.bat` con doble clic. También puedes ejecutar manualmente desde la carpeta que contiene `manage.py`, con el entorno virtual activo:
 
