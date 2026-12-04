@@ -24,6 +24,7 @@
     <label>Cantidad necesaria por unidad de producto
       <input type='number' name='cantidad' min='0.0001' step='0.0001' placeholder='Ej. 0.10' required>
     </label>
+    <p class='note'>Si el ingrediente ya está en la receta del producto elegido, se actualizará su cantidad.</p>
     <button type='submit'>Guardar ingrediente</button>
   </form>
   {% else %}
