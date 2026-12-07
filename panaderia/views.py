@@ -292,7 +292,7 @@ def mermas(request):
         try:
             codigo = request.POST.get('producto', '').strip()
             cantidad = int(request.POST.get('cantidad', '0'))
-            producto = db.productos.find_one({'codigo': codigo})
+            producto = db.productos.find_one({'codigo': codigo, 'activo': True})
             if not producto or cantidad <= 0:
                 raise ValueError('Selecciona un producto y una cantidad válida.')
             costo = float(producto.get('costo_unitario', 0))
