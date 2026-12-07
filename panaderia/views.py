@@ -189,6 +189,9 @@ def inventario(request):
     if request.method == 'POST':
         accion = request.POST.get('accion', 'crear')
         try:
+            if accion not in ('crear', 'editar'):
+                raise ValueError('La acción de inventario no es válida.')
+
             codigo = request.POST.get('codigo', '').strip().upper()
             nombre = request.POST.get('nombre', '').strip()
             unidad = request.POST.get('unidad', '').strip()
