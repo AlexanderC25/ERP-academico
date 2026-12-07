@@ -225,6 +225,8 @@ def inventario(request):
                     raise ValueError('No se encontró el insumo que intentas actualizar.')
                 messages.success(request, f'Insumo "{nombre}" actualizado.')
             else:
+                if '/' in codigo:
+                    raise ValueError('El código del insumo no puede contener barras (/).')
                 if db.insumos.find_one({'codigo': codigo}):
                     raise ValueError('Ya existe un insumo con ese código.')
                 db.insumos.insert_one({
