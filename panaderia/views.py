@@ -177,10 +177,13 @@ def ventas(request):
                     raise ValueError('Stock insuficiente: ' + item['insumo_codigo'] + '. Venta cancelada.')
                 consumos.append((insumo, necesario))
             ahora = datetime.now(timezone.utc)
-            total = round(float(producto['precio']) * cantidad, 2)
+            precio_unitario = numero_valido(producto.get('precio'), 'el precio del producto')
+            if precio_unitario < 0:
+                raise ValueError('El precio del producto no puede ser negativo.')
+            total = round(precio_unitario * cantidad, 2)
             venta = {
                 'producto_codigo': codigo, 'producto': producto['nombre'],
-                'cantidad': cantidad, 'precio_unitario': float(producto['precio']),
+                'cantidad': cantidad, 'precio_unitario': precio_unitario,
                 'total': total, 'fecha': ahora,
             }
             venta_id = db.ventas.insert_one(venta).inserted_id
