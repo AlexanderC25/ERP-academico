@@ -321,9 +321,10 @@ def decisiones(request):
     factor = 1.0
     if request.method == 'POST':
         try:
-            factor = max(0.5, min(1.5, float(request.POST.get('factor', '1'))))
+            factor = max(0.5, min(1.5, numero_valido(request.POST.get('factor', '1'), 'el factor de demanda')))
         except ValueError:
             factor = 1.0
+            messages.error(request, 'El factor de demanda debe ser un número válido. Se usó 1 como valor predeterminado.')
     desde = datetime.now(timezone.utc) - timedelta(days=7)
     totales = {}
     for venta in db.ventas.find({'fecha': {'$gte': desde}}):
