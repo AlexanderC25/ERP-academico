@@ -300,7 +300,7 @@ def mermas(request):
                 'producto_codigo': codigo, 'producto': producto['nombre'],
                 'cantidad': cantidad, 'costo_unitario': costo,
                 'costo_total': round(costo * cantidad, 2),
-                'motivo': request.POST.get('motivo', 'No vendido'),
+                'motivo': request.POST.get('motivo', '').strip() or 'No vendido',
                 'fecha': datetime.now(timezone.utc),
             })
             messages.success(request, 'Merma registrada correctamente.')
