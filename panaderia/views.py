@@ -168,7 +168,10 @@ def ventas(request):
                 raise ValueError('El producto no tiene receta registrada.')
             consumos = []
             for item in receta:
-                necesario = float(item['cantidad']) * cantidad
+                cantidad_por_unidad = numero_valido(item['cantidad'], 'la cantidad del ingrediente')
+                if cantidad_por_unidad <= 0:
+                    raise ValueError('La receta tiene un ingrediente con una cantidad menor o igual a cero.')
+                necesario = cantidad_por_unidad * cantidad
                 insumo = db.insumos.find_one({'codigo': item['insumo_codigo']})
                 if not insumo or float(insumo['stock']) < necesario:
                     raise ValueError('Stock insuficiente: ' + item['insumo_codigo'] + '. Venta cancelada.')
