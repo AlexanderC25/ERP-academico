@@ -393,6 +393,7 @@ def decisiones(request):
             'estimado': max(0, round(base)),
             'alto': round(base * 1.2),
         })
+    comparacion.sort(key=lambda fila: (-fila['promedio'], fila['producto'].casefold()))
     return render(request, 'panaderia/decisiones.html', {
         'comparacion': comparacion, 'factor': factor,
     })
