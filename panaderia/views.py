@@ -112,7 +112,7 @@ def editar_producto(request, codigo):
             if precio < 0 or costo_unitario < 0:
                 raise ValueError('El precio y el costo no pueden ser negativos.')
 
-            db.productos.update_one(
+            resultado = db.productos.update_one(
                 {'codigo': codigo},
                 {'$set': {
                     'nombre': nombre,
@@ -123,6 +123,9 @@ def editar_producto(request, codigo):
                     'fecha_actualizacion': datetime.now(timezone.utc),
                 }}
             )
+            if resultado.matched_count == 0:
+                messages.error(request, 'El producto ya no está disponible para actualizar.')
+                return redirect('productos')
             messages.success(request, f'Producto "{nombre}" actualizado correctamente.')
             return redirect('productos')
         except ValueError as exc:
