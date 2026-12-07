@@ -199,10 +199,12 @@ def inventario(request):
             if stock < 0 or costo < 0:
                 raise ValueError('La existencia y el costo no pueden ser negativos.')
             if accion == 'editar':
-                db.insumos.update_one(
+                resultado = db.insumos.update_one(
                     {'codigo': codigo},
                     {'$set': {'nombre': nombre, 'unidad': unidad, 'stock': stock, 'costo_unitario': round(costo, 4)}}
                 )
+                if resultado.matched_count == 0:
+                    raise ValueError('No se encontró el insumo que intentas actualizar.')
                 messages.success(request, f'Insumo "{nombre}" actualizado.')
             else:
                 if db.insumos.find_one({'codigo': codigo}):
