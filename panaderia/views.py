@@ -70,6 +70,8 @@ def crear_producto(request):
 
         if not codigo or not nombre or not categoria:
             raise ValueError('Completa el código, nombre y categoría.')
+        if '/' in codigo:
+            raise ValueError('El código del producto no puede contener barras (/).')
         if precio < 0 or costo_unitario < 0:
             raise ValueError('El precio y el costo no pueden ser negativos.')
         if db.productos.find_one({'codigo': codigo}):
