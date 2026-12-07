@@ -31,10 +31,16 @@ def dashboard(request):
     ok, status = mongo_status()
     context = {'mongo_ok': ok, 'mongo_status': status, 'ventas_hoy': [], 'productos': 0, 'insumos': 0}
     if ok:
-        db = get_database()
-        context['ventas_hoy'] = list(db.ventas.find().sort('fecha', -1).limit(5))
-        context['productos'] = db.productos.count_documents({'activo': {'$ne': False}})
-        context['insumos'] = db.insumos.count_documents({})
+        try:
+            db = get_database()
+            context.update(
+                ventas_hoy=list(db.ventas.find().sort('fecha', -1).limit(5)),
+                productos=db.productos.count_documents({'activo': {'$ne': False}}),
+                insumos=db.insumos.count_documents({}),
+            )
+        except PyMongoError:
+            context['mongo_ok'] = False
+            context['mongo_status'] = 'No se pudieron cargar los datos del panel. Revisa la conexión con MongoDB.'
     return render(request, 'panaderia/dashboard.html', context)
 
 
