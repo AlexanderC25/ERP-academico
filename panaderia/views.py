@@ -276,10 +276,25 @@ def recetas(request):
             messages.error(request, 'No se pudo guardar la receta. Verifica MongoDB.')
         return redirect('recetas')
 
+    recetas_guardadas = list(db.recetas.find().sort('producto_codigo', 1))
+    codigos_productos = {receta.get('producto_codigo') for receta in recetas_guardadas}
+    codigos_insumos = {receta.get('insumo_codigo') for receta in recetas_guardadas}
+
+    productos_por_codigo = {
+        producto['codigo']: producto
+        for producto in db.productos.find({'codigo': {'$in': list(codigos_productos)}})
+        if 'codigo' in producto
+    }
+    insumos_por_codigo = {
+        insumo['codigo']: insumo
+        for insumo in db.insumos.find({'codigo': {'$in': list(codigos_insumos)}})
+        if 'codigo' in insumo
+    }
+
     registros = []
-    for receta in db.recetas.find().sort('producto_codigo', 1):
-        producto = db.productos.find_one({'codigo': receta.get('producto_codigo')}) or {}
-        insumo = db.insumos.find_one({'codigo': receta.get('insumo_codigo')}) or {}
+    for receta in recetas_guardadas:
+        producto = productos_por_codigo.get(receta.get('producto_codigo'), {})
+        insumo = insumos_por_codigo.get(receta.get('insumo_codigo'), {})
         registros.append({
             **receta,
             'producto_nombre': producto.get('nombre', receta.get('producto_codigo', '')),
