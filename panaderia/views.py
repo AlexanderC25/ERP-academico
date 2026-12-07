@@ -16,15 +16,31 @@ def numero_valido(valor, campo):
         raise ValueError(f'Ingresa un valor finito para {campo}')
     return numero
 
+def cantidad_entera_positiva(valor):
+    try:
+        cantidad = int(valor)
+    except (ValueError, TypeError):
+        raise ValueError('Ingresa una cantidad entera mayor que cero.') from None
+
+    if cantidad <= 0:
+        raise ValueError('Ingresa una cantidad entera mayor que cero.')
+
+    return cantidad
 
 def dashboard(request):
     ok, status = mongo_status()
     context = {'mongo_ok': ok, 'mongo_status': status, 'ventas_hoy': [], 'productos': 0, 'insumos': 0}
     if ok:
-        db = get_database()
-        context['ventas_hoy'] = list(db.ventas.find().sort('fecha', -1).limit(5))
-        context['productos'] = db.productos.count_documents({'activo': {'$ne': False}})
-        context['insumos'] = db.insumos.count_documents({})
+        try:
+            db = get_database()
+            context.update(
+                ventas_hoy=list(db.ventas.find().sort('fecha', -1).limit(5)),
+                productos=db.productos.count_documents({'activo': {'$ne': False}}),
+                insumos=db.insumos.count_documents({}),
+            )
+        except PyMongoError:
+            context['mongo_ok'] = False
+            context['mongo_status'] = 'No se pudieron cargar los datos del panel. Revisa la conexión con MongoDB.'
     return render(request, 'panaderia/dashboard.html', context)
 
 
@@ -60,6 +76,8 @@ def crear_producto(request):
 
         if not codigo or not nombre or not categoria:
             raise ValueError('Completa el código, nombre y categoría.')
+        if '/' in codigo:
+            raise ValueError('El código del producto no puede contener barras (/).')
         if precio < 0 or costo_unitario < 0:
             raise ValueError('El precio y el costo no pueden ser negativos.')
         if db.productos.find_one({'codigo': codigo}):
@@ -102,7 +120,7 @@ def editar_producto(request, codigo):
             if precio < 0 or costo_unitario < 0:
                 raise ValueError('El precio y el costo no pueden ser negativos.')
 
-            db.productos.update_one(
+            resultado = db.productos.update_one(
                 {'codigo': codigo},
                 {'$set': {
                     'nombre': nombre,
@@ -113,6 +131,9 @@ def editar_producto(request, codigo):
                     'fecha_actualizacion': datetime.now(timezone.utc),
                 }}
             )
+            if resultado.matched_count == 0:
+                messages.error(request, 'El producto ya no está disponible para actualizar.')
+                return redirect('productos')
             messages.success(request, f'Producto "{nombre}" actualizado correctamente.')
             return redirect('productos')
         except ValueError as exc:
@@ -144,25 +165,31 @@ def ventas(request):
     if request.method == 'POST':
         try:
             codigo = request.POST.get('producto', '').strip()
-            cantidad = int(request.POST.get('cantidad', '0'))
+            cantidad = cantidad_entera_positiva(request.POST.get('cantidad', ''))
             producto = db.productos.find_one({'codigo': codigo, 'activo': True})
-            if not producto or cantidad <= 0:
-                raise ValueError('Selecciona un producto válido y una cantidad mayor que cero.')
+            if not producto:
+                raise ValueError('Selecciona un producto válido.')
             receta = list(db.recetas.find({'producto_codigo': codigo}))
             if not receta:
                 raise ValueError('El producto no tiene receta registrada.')
             consumos = []
             for item in receta:
-                necesario = float(item['cantidad']) * cantidad
+                cantidad_por_unidad = numero_valido(item['cantidad'], 'la cantidad del ingrediente')
+                if cantidad_por_unidad <= 0:
+                    raise ValueError('La receta tiene un ingrediente con una cantidad menor o igual a cero.')
+                necesario = cantidad_por_unidad * cantidad
                 insumo = db.insumos.find_one({'codigo': item['insumo_codigo']})
-                if not insumo or float(insumo['stock']) < necesario:
+                if not insumo or numero_valido(insumo.get('stock'), 'la existencia del insumo') < necesario:
                     raise ValueError('Stock insuficiente: ' + item['insumo_codigo'] + '. Venta cancelada.')
                 consumos.append((insumo, necesario))
             ahora = datetime.now(timezone.utc)
-            total = round(float(producto['precio']) * cantidad, 2)
+            precio_unitario = numero_valido(producto.get('precio'), 'el precio del producto')
+            if precio_unitario < 0:
+                raise ValueError('El precio del producto no puede ser negativo.')
+            total = round(precio_unitario * cantidad, 2)
             venta = {
                 'producto_codigo': codigo, 'producto': producto['nombre'],
-                'cantidad': cantidad, 'precio_unitario': float(producto['precio']),
+                'cantidad': cantidad, 'precio_unitario': precio_unitario,
                 'total': total, 'fecha': ahora,
             }
             venta_id = db.ventas.insert_one(venta).inserted_id
@@ -189,6 +216,9 @@ def inventario(request):
     if request.method == 'POST':
         accion = request.POST.get('accion', 'crear')
         try:
+            if accion not in ('crear', 'editar'):
+                raise ValueError('La acción de inventario no es válida.')
+
             codigo = request.POST.get('codigo', '').strip().upper()
             nombre = request.POST.get('nombre', '').strip()
             unidad = request.POST.get('unidad', '').strip()
@@ -199,12 +229,16 @@ def inventario(request):
             if stock < 0 or costo < 0:
                 raise ValueError('La existencia y el costo no pueden ser negativos.')
             if accion == 'editar':
-                db.insumos.update_one(
+                resultado = db.insumos.update_one(
                     {'codigo': codigo},
                     {'$set': {'nombre': nombre, 'unidad': unidad, 'stock': stock, 'costo_unitario': round(costo, 4)}}
                 )
+                if resultado.matched_count == 0:
+                    raise ValueError('No se encontró el insumo que intentas actualizar.')
                 messages.success(request, f'Insumo "{nombre}" actualizado.')
             else:
+                if '/' in codigo:
+                    raise ValueError('El código del insumo no puede contener barras (/).')
                 if db.insumos.find_one({'codigo': codigo}):
                     raise ValueError('Ya existe un insumo con ese código.')
                 db.insumos.insert_one({
@@ -236,22 +270,42 @@ def recetas(request):
                 raise ValueError('Selecciona un producto y un insumo válidos.')
             if cantidad <= 0:
                 raise ValueError('La cantidad debe ser mayor que cero.')
-            db.recetas.update_one(
+            resultado = db.recetas.update_one(
                 {'producto_codigo': producto_codigo, 'insumo_codigo': insumo_codigo},
                 {'$set': {'cantidad': cantidad}},
                 upsert=True
             )
-            messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
+            if resultado.upserted_id is not None:
+                messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
+            elif resultado.modified_count:
+                messages.success(request, f'Cantidad actualizada en la receta de "{producto["nombre"]}".')
+            else:
+                messages.info(request, 'El ingrediente ya tenía esa cantidad en la receta.')
         except ValueError as exc:
             messages.error(request, str(exc))
         except PyMongoError:
             messages.error(request, 'No se pudo guardar la receta. Verifica MongoDB.')
         return redirect('recetas')
 
+    recetas_guardadas = list(db.recetas.find().sort('producto_codigo', 1))
+    codigos_productos = {receta.get('producto_codigo') for receta in recetas_guardadas}
+    codigos_insumos = {receta.get('insumo_codigo') for receta in recetas_guardadas}
+
+    productos_por_codigo = {
+        producto['codigo']: producto
+        for producto in db.productos.find({'codigo': {'$in': list(codigos_productos)}})
+        if 'codigo' in producto
+    }
+    insumos_por_codigo = {
+        insumo['codigo']: insumo
+        for insumo in db.insumos.find({'codigo': {'$in': list(codigos_insumos)}})
+        if 'codigo' in insumo
+    }
+
     registros = []
-    for receta in db.recetas.find().sort('producto_codigo', 1):
-        producto = db.productos.find_one({'codigo': receta.get('producto_codigo')}) or {}
-        insumo = db.insumos.find_one({'codigo': receta.get('insumo_codigo')}) or {}
+    for receta in recetas_guardadas:
+        producto = productos_por_codigo.get(receta.get('producto_codigo'), {})
+        insumo = insumos_por_codigo.get(receta.get('insumo_codigo'), {})
         registros.append({
             **receta,
             'producto_nombre': producto.get('nombre', receta.get('producto_codigo', '')),
@@ -286,16 +340,18 @@ def mermas(request):
     if request.method == 'POST':
         try:
             codigo = request.POST.get('producto', '').strip()
-            cantidad = int(request.POST.get('cantidad', '0'))
-            producto = db.productos.find_one({'codigo': codigo})
-            if not producto or cantidad <= 0:
-                raise ValueError('Selecciona un producto y una cantidad válida.')
-            costo = float(producto.get('costo_unitario', 0))
+            cantidad = cantidad_entera_positiva(request.POST.get('cantidad', ''))
+            producto = db.productos.find_one({'codigo': codigo, 'activo': True})
+            if not producto:
+                raise ValueError('Selecciona un producto válido.')
+            costo = numero_valido(producto.get('costo_unitario', 0), 'el costo unitario del producto')
+            if costo < 0:
+                raise ValueError('El costo unitario del producto no puede ser negativo.')
             db.mermas.insert_one({
                 'producto_codigo': codigo, 'producto': producto['nombre'],
                 'cantidad': cantidad, 'costo_unitario': costo,
                 'costo_total': round(costo * cantidad, 2),
-                'motivo': request.POST.get('motivo', 'No vendido'),
+                'motivo': request.POST.get('motivo', '').strip() or 'No vendido',
                 'fecha': datetime.now(timezone.utc),
             })
             messages.success(request, 'Merma registrada correctamente.')
@@ -316,9 +372,10 @@ def decisiones(request):
     factor = 1.0
     if request.method == 'POST':
         try:
-            factor = max(0.5, min(1.5, float(request.POST.get('factor', '1'))))
+            factor = max(0.5, min(1.5, numero_valido(request.POST.get('factor', '1'), 'el factor de demanda')))
         except ValueError:
             factor = 1.0
+            messages.error(request, 'El factor de demanda debe ser un número válido. Se usó 1 como valor predeterminado.')
     desde = datetime.now(timezone.utc) - timedelta(days=7)
     totales = {}
     for venta in db.ventas.find({'fecha': {'$gte': desde}}):
@@ -336,6 +393,7 @@ def decisiones(request):
             'estimado': max(0, round(base)),
             'alto': round(base * 1.2),
         })
+    comparacion.sort(key=lambda fila: (-fila['promedio'], fila['producto'].casefold()))
     return render(request, 'panaderia/decisiones.html', {
         'comparacion': comparacion, 'factor': factor,
     })

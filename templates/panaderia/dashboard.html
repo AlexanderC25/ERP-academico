@@ -9,7 +9,10 @@
   <a class='card' href='/ventas/'><h2>TPS · Ventas</h2><p>Registrar ventas y descontar ingredientes según recetas.</p></a>
   <a class='card' href='/mermas/'><h2>MIS · Mermas</h2><p>Registrar desperdicios y calcular pérdidas.</p></a>
   <a class='card' href='/decisiones/'><h2>DSS · Producción</h2><p>Comparar escenarios para el día siguiente.</p></a>
-  <a class='card' href='/inventario/'><h2>Inventario</h2><p>{{ insumos }} insumos · {{ productos }} productos</p></a>
+  <a class='card' href='/inventario/'>
+    <h2>Inventario</h2>
+    <p>{% if mongo_ok %}{{ insumos }} insumos · {{ productos }} productos{% else %}Datos no disponibles{% endif %}</p>
+  </a>
 </div>
 <h2>Últimas ventas</h2>
 <table>
@@ -17,7 +20,11 @@
   {% for v in ventas_hoy %}
     <tr><td>{{ v.producto }}</td><td>{{ v.cantidad }}</td><td>$ {{ v.total|floatformat:2 }}</td></tr>
   {% empty %}
-    <tr><td colspan='3'>No hay ventas recientes.</td></tr>
+    <tr>
+      <td colspan='3'>
+        {% if mongo_ok %}No hay ventas recientes.{% else %}No se pudieron cargar las ventas.{% endif %}
+      </td>
+    </tr>
   {% endfor %}
 </table>
 {% endblock %}

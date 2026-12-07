@@ -43,7 +43,12 @@
         <input type='hidden' name='unidad' value='{{ i.unidad }}'>
       </form>
     </td>
-    <td>{{ i.nombre }}</td>
+    <td>
+      {{ i.nombre }}
+      {% if i.stock == 0 %}
+        <strong>· Agotado</strong>
+      {% endif %}
+    </td>
     <td>{{ i.unidad }}</td>
     <td><input form='editar-{{ forloop.counter }}' type='number' name='stock' min='0' step='0.001' value='{{ i.stock|unlocalize }}' required></td>
     <td><input form='editar-{{ forloop.counter }}' type='number' name='costo_unitario' min='0' step='0.0001' value='{{ i.costo_unitario|unlocalize }}' required></td>

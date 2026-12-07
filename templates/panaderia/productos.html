@@ -66,7 +66,15 @@
       </td>
     </tr>
   {% empty %}
-    <tr><td colspan='6'>Todavía no hay productos registrados. Utiliza el formulario para crear el primero.</td></tr>
+    <tr>
+      <td colspan='6'>
+        {% if busqueda %}
+          No se encontraron productos para «{{ busqueda }}».
+        {% else %}
+          Todavía no hay productos registrados. Utiliza el formulario para crear el primero.
+        {% endif %}
+      </td>
+    </tr>
   {% endfor %}
 </table>
 </div>
