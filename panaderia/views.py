@@ -16,6 +16,16 @@ def numero_valido(valor, campo):
         raise ValueError(f'Ingresa un valor finito para {campo}')
     return numero
 
+def cantidad_entera_positiva(valor):
+    try:
+        cantidad = int(valor)
+    except (ValueError, TypeError):
+        raise ValueError('Ingresa una cantidad entera mayor que cero.') from None
+
+    if cantidad <= 0:
+        raise ValueError('Ingresa una cantidad entera mayor que cero.')
+
+    return cantidad
 
 def dashboard(request):
     ok, status = mongo_status()
@@ -144,10 +154,10 @@ def ventas(request):
     if request.method == 'POST':
         try:
             codigo = request.POST.get('producto', '').strip()
-            cantidad = int(request.POST.get('cantidad', '0'))
+            cantidad = cantidad_entera_positiva(request.POST.get('cantidad', ''))
             producto = db.productos.find_one({'codigo': codigo, 'activo': True})
-            if not producto or cantidad <= 0:
-                raise ValueError('Selecciona un producto válido y una cantidad mayor que cero.')
+            if not producto:
+                raise ValueError('Selecciona un producto válido.')
             receta = list(db.recetas.find({'producto_codigo': codigo}))
             if not receta:
                 raise ValueError('El producto no tiene receta registrada.')
@@ -291,10 +301,10 @@ def mermas(request):
     if request.method == 'POST':
         try:
             codigo = request.POST.get('producto', '').strip()
-            cantidad = int(request.POST.get('cantidad', '0'))
+            cantidad = cantidad_entera_positiva(request.POST.get('cantidad', ''))
             producto = db.productos.find_one({'codigo': codigo, 'activo': True})
-            if not producto or cantidad <= 0:
-                raise ValueError('Selecciona un producto y una cantidad válida.')
+            if not producto:
+                raise ValueError('Selecciona un producto válido.')
             costo = float(producto.get('costo_unitario', 0))
             db.mermas.insert_one({
                 'producto_codigo': codigo, 'producto': producto['nombre'],
