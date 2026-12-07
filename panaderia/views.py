@@ -318,7 +318,9 @@ def mermas(request):
             producto = db.productos.find_one({'codigo': codigo, 'activo': True})
             if not producto:
                 raise ValueError('Selecciona un producto válido.')
-            costo = float(producto.get('costo_unitario', 0))
+            costo = numero_valido(producto.get('costo_unitario', 0), 'el costo unitario del producto')
+            if costo < 0:
+                raise ValueError('El costo unitario del producto no puede ser negativo.')
             db.mermas.insert_one({
                 'producto_codigo': codigo, 'producto': producto['nombre'],
                 'cantidad': cantidad, 'costo_unitario': costo,
