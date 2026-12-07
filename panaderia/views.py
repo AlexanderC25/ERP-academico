@@ -173,7 +173,7 @@ def ventas(request):
                     raise ValueError('La receta tiene un ingrediente con una cantidad menor o igual a cero.')
                 necesario = cantidad_por_unidad * cantidad
                 insumo = db.insumos.find_one({'codigo': item['insumo_codigo']})
-                if not insumo or float(insumo['stock']) < necesario:
+                if not insumo or numero_valido(insumo.get('stock'), 'la existencia del insumo') < necesario:
                     raise ValueError('Stock insuficiente: ' + item['insumo_codigo'] + '. Venta cancelada.')
                 consumos.append((insumo, necesario))
             ahora = datetime.now(timezone.utc)
