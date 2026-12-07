@@ -270,12 +270,17 @@ def recetas(request):
                 raise ValueError('Selecciona un producto y un insumo válidos.')
             if cantidad <= 0:
                 raise ValueError('La cantidad debe ser mayor que cero.')
-            db.recetas.update_one(
+            resultado = db.recetas.update_one(
                 {'producto_codigo': producto_codigo, 'insumo_codigo': insumo_codigo},
                 {'$set': {'cantidad': cantidad}},
                 upsert=True
             )
-            messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
+            if resultado.upserted_id is not None:
+                messages.success(request, f'Ingrediente agregado a la receta de "{producto["nombre"]}".')
+            elif resultado.modified_count:
+                messages.success(request, f'Cantidad actualizada en la receta de "{producto["nombre"]}".')
+            else:
+                messages.info(request, 'El ingrediente ya tenía esa cantidad en la receta.')
         except ValueError as exc:
             messages.error(request, str(exc))
         except PyMongoError:
