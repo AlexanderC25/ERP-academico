@@ -8,16 +8,16 @@
   --cafe-claro: #653d2b;
   --crema: #fbf7f1;
   --blanco: #ffffff;
-  --borde: #ecE2d6;
+  --borde: #ece2d6;
   --borde-fuerte: #cdbdae;
   --texto: #30251f;
   --texto-suave: #76675e;
-  --miel: #fff1d9;
+  --miel: #ffeccb;
   --exito-bg: #e4f5e8;
   --exito-txt: #205b2d;
   --error-bg: #fde8e5;
   --error-txt: #8c2921;
-  --radio: 14px;
+  --radio: 16px;
   --sombra: 0 1px 2px rgba(59, 37, 25, 0.06), 0 4px 14px rgba(59, 37, 25, 0.06);
   --sombra-hover: 0 2px 4px rgba(59, 37, 25, 0.08), 0 10px 24px rgba(59, 37, 25, 0.10);
 }
