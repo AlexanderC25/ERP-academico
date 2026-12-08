@@ -40,7 +40,7 @@ El proyecto pues utiliza **Django** para la aplicación web y **MongoDB local (p
 
 ## 🎯 Objetivo
 
-Mejorar el control operativo de Bakehouse & Co. mediante una herramienta que permita:
+Mejorar el control operativo de Bakehouse & Co. mediante una herramienta que permita
 
 - Administrar productos, recetas e insumos desde un mismo sistema.
 - Mantener actualizado el inventario de ingredientes.
