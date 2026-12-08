@@ -229,7 +229,7 @@ select {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input::placeholder { color: #b3a598; }
+input::placeholder { color: #9d8f82; }
 
 input:focus,
 select:focus {
