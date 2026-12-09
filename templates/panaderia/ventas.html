@@ -32,18 +32,18 @@
     <th>Fecha</th>
     <th>Producto</th>
     <th>Cantidad</th>
-    <th>Total</th>
+    <th>Total</th><th>Responsable</th>
   </tr>
   {% for v in historial %}
     <tr>
       <td>{{ v.fecha|date:'d/m/Y H:i' }}</td>
       <td>{{ v.producto }}</td>
       <td>{{ v.cantidad }}</td>
-      <td>$ {{ v.total|floatformat:2 }}</td>
+      <td>$ {{ v.total|floatformat:2 }}</td><td>{{ v.vendedor|default:"Sin registro" }}</td>
     </tr>
   {% empty %}
     <tr>
-      <td colspan='4'>Aún no hay ventas.</td>
+      <td colspan='5'>Aún no hay ventas.</td>
     </tr>
   {% endfor %}
 </table>

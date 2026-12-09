@@ -10,15 +10,17 @@
 <body>
 <header>
   <div class='brand'>🥐 PanApp <small>Bakehouse y Co.</small></div>
-  <nav>
+  {% if user.is_authenticated %}<nav>
     <a href="{% url 'dashboard' %}">Inicio</a>
     <a href="{% url 'productos' %}">Productos</a>
     <a href="{% url 'ventas' %}">Ventas</a>
     <a href="{% url 'inventario' %}">Inventario</a>
-    <a href="{% url 'recetas' %}">Recetas</a>
-    <a href="{% url 'mermas' %}">Mermas y MIS</a>
-    <a href="{% url 'decisiones' %}">Producción DSS</a>
-</nav>
+    {% if user.is_superuser %}<a href="{% url 'recetas' %}">Recetas</a>{% endif %}
+    <a href="{% url 'mermas' %}">Mermas{% if user.is_superuser %} y MIS{% endif %}</a>
+    {% if user.is_superuser %}<a href="{% url 'decisiones' %}">Producción DSS</a><a href="/admin/">Usuarios</a>{% endif %}
+    <span>{{ user.username }} · {% if user.is_superuser %}Administrador{% else %}Vendedor{% endif %}</span>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;padding:0;margin:0;border:0">{% csrf_token %}<button>Cerrar sesión</button></form>
+</nav>{% endif %}
 </header>
 <main>
   {% if messages %}

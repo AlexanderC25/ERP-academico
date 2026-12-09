@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from pymongo.errors import PyMongoError
 from .mongo import get_database, mongo_status
+from .permisos import acceso
 
 
 def numero_valido(valor, campo):
@@ -27,6 +28,7 @@ def cantidad_entera_positiva(valor):
 
     return cantidad
 
+@acceso()
 def dashboard(request):
     ok, status = mongo_status()
     context = {'mongo_ok': ok, 'mongo_status': status, 'ventas_hoy': [], 'productos': 0, 'insumos': 0}
@@ -34,7 +36,7 @@ def dashboard(request):
         try:
             db = get_database()
             context.update(
-                ventas_hoy=list(db.ventas.find().sort('fecha', -1).limit(5)),
+                ventas_hoy=list(db.ventas.find({} if request.user.is_superuser else {'vendedor': request.user.username}).sort('fecha', -1).limit(5)),
                 productos=db.productos.count_documents({'activo': {'$ne': False}}),
                 insumos=db.insumos.count_documents({}),
             )
@@ -44,6 +46,7 @@ def dashboard(request):
     return render(request, 'panaderia/dashboard.html', context)
 
 
+@acceso(solo_lectura=True)
 def productos(request):
     db = get_database()
     busqueda = request.GET.get('q', '').strip()
@@ -62,6 +65,7 @@ def productos(request):
     })
 
 
+@acceso(administrador=True)
 def crear_producto(request):
     if request.method != 'POST':
         return redirect('productos')
@@ -101,6 +105,7 @@ def crear_producto(request):
     return redirect('productos')
 
 
+@acceso(administrador=True)
 def editar_producto(request, codigo):
     db = get_database()
     producto = db.productos.find_one({'codigo': codigo})
@@ -143,6 +148,7 @@ def editar_producto(request, codigo):
     return render(request, 'panaderia/editar_producto.html', {'producto': producto})
 
 
+@acceso(administrador=True)
 def eliminar_producto(request, codigo):
     if request.method == 'POST':
         try:
@@ -159,6 +165,7 @@ def eliminar_producto(request, codigo):
     return redirect('productos')
 
 
+@acceso()
 def ventas(request):
     db = get_database()
     productos = list(db.productos.find({'activo': True}).sort('nombre', 1))
@@ -190,7 +197,7 @@ def ventas(request):
             venta = {
                 'producto_codigo': codigo, 'producto': producto['nombre'],
                 'cantidad': cantidad, 'precio_unitario': precio_unitario,
-                'total': total, 'fecha': ahora,
+                'total': total, 'fecha': ahora, 'vendedor': request.user.username,
             }
             venta_id = db.ventas.insert_one(venta).inserted_id
             for insumo, necesario in consumos:
@@ -207,10 +214,11 @@ def ventas(request):
             messages.error(request, 'No se pudo guardar la venta. Verifica MongoDB.')
     return render(request, 'panaderia/ventas.html', {
         'productos': productos,
-        'historial': list(db.ventas.find().sort('fecha', -1).limit(20)),
+        'historial': list(db.ventas.find({} if request.user.is_superuser else {'vendedor': request.user.username}).sort('fecha', -1).limit(20)),
     })
 
 
+@acceso(solo_lectura=True)
 def inventario(request):
     db = get_database()
     if request.method == 'POST':
@@ -257,6 +265,7 @@ def inventario(request):
     })
 
 
+@acceso(administrador=True)
 def recetas(request):
     db = get_database()
     if request.method == 'POST':
@@ -319,6 +328,7 @@ def recetas(request):
     })
 
 
+@acceso(administrador=True)
 def eliminar_receta(request, producto_codigo, insumo_codigo):
     if request.method == 'POST':
         try:
@@ -335,6 +345,7 @@ def eliminar_receta(request, producto_codigo, insumo_codigo):
     return redirect('recetas')
 
 
+@acceso()
 def mermas(request):
     db = get_database()
     if request.method == 'POST':
@@ -358,7 +369,7 @@ def mermas(request):
             return redirect('mermas')
         except (ValueError, KeyError) as exc:
             messages.error(request, str(exc))
-    registros = list(db.mermas.find().sort('fecha', -1).limit(100))
+    registros = list(db.mermas.find().sort('fecha', -1).limit(100)) if request.user.is_superuser else []
     return render(request, 'panaderia/mermas.html', {
         'productos': list(db.productos.find({'activo': True})),
         'registros': registros,
@@ -367,6 +378,7 @@ def mermas(request):
     })
 
 
+@acceso(administrador=True)
 def decisiones(request):
     db = get_database()
     factor = 1.0

@@ -5,7 +5,7 @@
 <h1>Inventario de insumos</h1>
 <p>Registra materias primas y controla sus existencias. Las ventas descuentan automáticamente los ingredientes definidos en las recetas.</p>
 
-<div class='cards'>
+{% if user.is_superuser %}<div class='cards'>
   <section class='card'>
     <h2>Registrar insumo</h2>
     <form method='post'>
@@ -27,21 +27,22 @@
   </section>
 </div>
 
+{% endif %}
 <h2>Existencias registradas</h2>
 <div class='table-wrap'>
 <table>
-  <tr><th>Código</th><th>Insumo</th><th>Unidad</th><th>Existencia</th><th>Costo por unidad</th><th>Actualizar</th></tr>
+  <tr><th>Código</th><th>Insumo</th><th>Unidad</th><th>Existencia</th>{% if user.is_superuser %}<th>Costo por unidad</th><th>Actualizar</th>{% endif %}</tr>
   {% for i in insumos %}
   <tr>
     <td>
       {{ i.codigo }}
-      <form id='editar-{{ forloop.counter }}' method='post'>
+      {% if user.is_superuser %}<form id='editar-{{ forloop.counter }}' method='post'>
         {% csrf_token %}
         <input type='hidden' name='accion' value='editar'>
         <input type='hidden' name='codigo' value='{{ i.codigo }}'>
         <input type='hidden' name='nombre' value='{{ i.nombre }}'>
         <input type='hidden' name='unidad' value='{{ i.unidad }}'>
-      </form>
+      </form>{% endif %}
     </td>
     <td>
       {{ i.nombre }}
@@ -50,9 +51,9 @@
       {% endif %}
     </td>
     <td>{{ i.unidad }}</td>
-    <td><input form='editar-{{ forloop.counter }}' type='number' name='stock' min='0' step='0.001' value='{{ i.stock|unlocalize }}' required></td>
+    {% if user.is_superuser %}<td><input form='editar-{{ forloop.counter }}' type='number' name='stock' min='0' step='0.001' value='{{ i.stock|unlocalize }}' required></td>
     <td><input form='editar-{{ forloop.counter }}' type='number' name='costo_unitario' min='0' step='0.0001' value='{{ i.costo_unitario|unlocalize }}' required></td>
-    <td><button form='editar-{{ forloop.counter }}' type='submit'>Guardar cambios</button></td>
+    <td><button form='editar-{{ forloop.counter }}' type='submit'>Guardar cambios</button></td>{% else %}<td>{{ i.stock }}</td>{% endif %}
   </tr>
   {% empty %}
   <tr><td colspan='6'>Todavía no hay insumos registrados. Usa el formulario para agregar el primero.</td></tr>

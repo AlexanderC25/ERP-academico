@@ -3,9 +3,9 @@
 {% block title %}Mermas MIS{% endblock %}
 
 {% block content %}
-<h1>Mermas y costos · MIS</h1>
+<h1>Mermas{% if user.is_superuser %} y costos · MIS{% endif %}</h1>
 
-<p><b>Indicador 1:</b> pérdida económica = suma de cantidad desperdiciada × costo unitario. Cálculo basado en las 100 mermas más recientes como máximo.</p>
+{% if user.is_superuser %}<p><b>Indicador 1:</b> pérdida económica = suma de cantidad desperdiciada × costo unitario. Cálculo basado en las 100 mermas más recientes como máximo.</p>
 <p><b>Indicador 2:</b> unidades desperdiciadas = suma de cantidades registradas. Cálculo basado en las 100 mermas más recientes como máximo.</p>
 
 <div class='cards'>
@@ -19,7 +19,7 @@
   </div>
 </div>
 
-<form method='post'>
+{% endif %}<form method='post'>
   {% csrf_token %}
   <h2>Registrar desperdicio</h2>
 
@@ -43,7 +43,7 @@
   <button>Guardar merma</button>
 </form>
 
-<h2>Registros</h2>
+{% if user.is_superuser %}<h2>Registros</h2>
 <table>
   <tr>
     <th>Fecha</th>
@@ -65,5 +65,5 @@
       <td colspan='5'>No hay mermas registradas.</td>
     </tr>
   {% endfor %}
-</table>
+</table>{% endif %}
 {% endblock %}

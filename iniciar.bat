@@ -55,6 +55,7 @@ if exist ".venv\panapp-demo-ready" goto launch
 ".venv\Scripts\python.exe" cargar_demo.py || goto error
 type nul > ".venv\panapp-demo-ready"
 :launch
+".venv\Scripts\python.exe" manage.py crear_usuarios || goto error
 start "" powershell -NoProfile -WindowStyle Hidden -Command "$u='http://127.0.0.1:8000/'; for($i=0;$i -lt 30;$i++){try{Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop | Out-Null; Start-Process $u; break}catch{Start-Sleep -Seconds 1}}"
 ".venv\Scripts\python.exe" manage.py runserver 127.0.0.1:8000 --noreload
 if errorlevel 1 goto error

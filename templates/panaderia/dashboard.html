@@ -5,10 +5,10 @@
 <p>Gestión integrada de ventas, inventario, mermas y producción.</p>
 <div class='status {% if mongo_ok %}ok{% else %}bad{% endif %}'>{{ mongo_status }}</div>
 <div class='cards'>
-  <a class='card' href='/productos/'><h2>Productos</h2><p>Registrar, consultar, editar y desactivar productos.</p></a>
+  <a class='card' href='/productos/'><h2>Productos</h2><p>{% if user.is_superuser %}Registrar, consultar, editar y desactivar productos.{% else %}Consultar productos y precios.{% endif %}</p></a>
   <a class='card' href='/ventas/'><h2>TPS · Ventas</h2><p>Registrar ventas y descontar ingredientes según recetas.</p></a>
-  <a class='card' href='/mermas/'><h2>MIS · Mermas</h2><p>Registrar desperdicios y calcular pérdidas.</p></a>
-  <a class='card' href='/decisiones/'><h2>DSS · Producción</h2><p>Comparar escenarios para el día siguiente.</p></a>
+  <a class='card' href='/mermas/'><h2>{% if user.is_superuser %}MIS · {% endif %}Mermas</h2><p>Registrar desperdicios{% if user.is_superuser %} y calcular pérdidas{% endif %}.</p></a>
+  {% if user.is_superuser %}<a class='card' href='/decisiones/'><h2>DSS · Producción</h2><p>Comparar escenarios para el día siguiente.</p></a>{% endif %}
   <a class='card' href='/inventario/'>
     <h2>Inventario</h2>
     <p>{% if mongo_ok %}{{ insumos }} insumos · {{ productos }} productos{% else %}Datos no disponibles{% endif %}</p>
