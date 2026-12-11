@@ -59,6 +59,22 @@ Gestiona las operaciones del día a día. El flujo de ventas relaciona cada prod
 
 Reúne información para supervisar el desempeño operativo. Incluye el registro de mermas y el cálculo de indicadores como unidades desperdiciadas y pérdida económica estimada. La pérdida económica se estima mediante cantidad desperdiciada × costo unitario del producto.
 
+## 🔎 Análisis del sistema de información
+
+**Problema.** Cuando las ventas, el inventario y las mermas se registran por separado, es difícil saber cuántos ingredientes quedan después de cada venta y cuánto dinero se pierde en productos que no se venden. Sin eso, no hay una base clara para decidir cuánto producir al día siguiente.
+
+**Usuarios y necesidades.**
+
+| Usuario | Qué necesita saber | Dónde lo obtiene |
+|---|---|---|
+| Vendedor | Qué productos están activos, a qué precio y si hay insumos para vender | Productos, Ventas, Inventario |
+| Administrador | Cuánto queda de cada insumo, cuánto se pierde en mermas y cuántas unidades producir | Inventario, Mermas (MIS), Producción (DSS) |
+
+**Por qué un ERP.** La receta indica qué insumos consume cada venta, el historial de ventas sirve para estimar la demanda y el costo del producto sirve para valorar las mermas. Los tres módulos comparten el código del producto, el código del insumo y el identificador de la venta.
+
+**Seguimiento de un dato (PAN-001).** En el TPS, la venta de 10 unidades descuenta insumos y guarda un movimiento por cada uno con el identificador de la venta. En el MIS, una unidad no vendida se registra como merma y se valora con el costo unitario del producto ($0,25). En el DSS, las ventas de los últimos siete días forman el promedio diario que, con factor 1,5, da escenarios de 2, 2 y 3 unidades.
+
+**Efecto e impacto.** Cada venta cambia las existencias y el cambio se rastrea hasta la venta que lo originó. Para medir el impacto servirían las unidades desperdiciadas y la pérdida económica del MIS comparadas entre semanas, y la diferencia entre lo que sugirió el DSS y lo vendido al día siguiente. Hoy el MIS muestra los 100 registros más recientes y no filtra por fechas.
 ### 🧠 DSS — Sistema de soporte a decisiones
 
 Apoya la planificación de producción mediante escenarios de demanda. La propuesta contempla comparar una alternativa conservadora (-20 %), una estimación basada en el promedio de ventas de los últimos siete días y una alternativa alta (+20 %).
@@ -310,6 +326,14 @@ Si no ejecutaste `cargar_demo.py`, registra estos datos desde la interfaz en una
 
 **Producción DSS:** con únicamente esa venta dentro de los últimos siete días, introduce un factor de demanda de 1.5. El promedio diario es 1.43 y los escenarios esperados son 2, 2 y 3 unidades (conservador, estimado y alto). Los tres escenarios se calculan sobre el promedio sin redondear multiplicado por el factor; se redondea al final.
 
+### Caso de excepción: stock insuficiente
+
+Con los datos de la demostración, intenta vender **700 unidades** de Pan de mantequilla. La receta necesitaría 70 kg de harina y solo hay 60 kg.
+
+Resultado esperado: la venta se rechaza con el mensaje `Stock insuficiente: INS-001. Venta cancelada.`, no se guarda ninguna venta y las existencias no cambian.
+
+Otra excepción: vender un producto sin receta registrada muestra `El producto no tiene receta registrada.` y tampoco guarda la venta.
+
 > El costo unitario del producto de esta demostración se introduce como dato de prueba; no se afirma que sea el costo calculado de sus ingredientes.
 
 ## 🔁 Sincronizar tus cambios con GitHub
@@ -391,9 +415,15 @@ ERP-academico/
 
 ## 👥 Equipo de desarrollo
 
-- David Hernández
-- Sebastián Boada
-- Nicolás Centeno
+| Integrante | Rol | Tareas asignadas | Aporte realizado | Evidencia |
+|---|---|---|---|---|
+| Sebastián Boada | Desarrollador | Mejorar las pantallas de ventas, mermas y producción, y ajustar el panel principal | Actualizó las plantillas de Ventas (TPS), Mermas (MIS) y Producción (DSS) y agregó el manejo de errores de conexión a MongoDB en el panel principal. Unos 40 commits en dos tandas. | [Commits](https://github.com/AlexanderC25/ERP-academico/commits/main/?author=Chevostian-Z) |
+| Nicolás Centeno | Desarrollador | Módulos de productos, inventario y recetas, e instalación y arranque del sistema | Módulos de productos (con edición y desactivación), inventario y recetas con sus validaciones; modo MongoDB local con datos de demostración; `iniciar.bat` con selector local/Atlas; inicio de sesión con roles | [Commits](https://github.com/AlexanderC25/ERP-academico/commits?author=AlexanderC25) |
+| David Hernández | Desarrollador (interfaz y documentación) | Estilo visual, BPMN y pruebas unitarias | Hoja de estilos (unos 20 commits), numeración del BPMN, pruebas de `numero_valido` y `cantidad_entera_positiva`, README, `.gitignore`, `.env.example` y `requirements.txt` | [Commits](https://github.com/AlexanderC25/ERP-academico/commits?author=DviZaak) |
+
+### Cómo se revisó e integró el trabajo
+
+El trabajo se integró en la rama `main` mediante pull requests (del #3 al #10). Los pull requests #9 y #10, de la rama `mejoras-panapp-2`, los fusionó Sebastián Boada.
 
 ## 📌 Repositorio
 
