@@ -1,6 +1,6 @@
 # Proceso integrado de PanApp (BPMN textual)
 
-1. **Cajero:** inicia venta y selecciona producto y cantidad.
+1. **Vendedor:** inicia venta y selecciona producto y cantidad.
    
 3. **Django:** valida producto activo, cantidad positiva y existencia de receta.
    
